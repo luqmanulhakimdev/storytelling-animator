@@ -22,7 +22,12 @@ Skill ini mengotomatiskan pembuatan video animasi storytelling vertikal (9:16) b
    - **Istilah & Kalimat Bahasa Inggris:** Biarkan istilah, nama brand, atau kalimat bahasa Inggris ditulis apa adanya (misalnya `SpaceX`, `Starlink`, `Falcon 9`, `Better Than Nothing Beta`) agar diucapkan dengan pelafalan bahasa Inggris yang natural, bukan diterjemahkan atau dieja dengan logat Indonesia.
    - **Kalimat Pendek + Tanda Baca Jelas:** Maksimal **5–9 kata per kalimat**. Selalu pakai koma (`,`), titik (`.`), atau tanda tanya (`?`) di akhir klausa agar jeda napas TTS natural dan *chunking* `TypewriterCaptions` memotong kalimat di tempat yang tepat.
    - **Jembatan Rasa Ingin Tahu:** Setiap perpindahan scene harus memancing kelanjutan (*"Masalahnya..."*, *"Terus gimana?"*, *"Tapi tunggu dulu..."*).
-   - **0–3 detik (Hook):** Mulai dengan pertanyaan/komentar netizen (`comment_hook`) atau fakta kontras yang memancing rasa ingin tahu, lalu jawab singkat (`"Ada ✓"`, `"Nih, rahasianya..."`).
+   - **0–3 detik (Hook — Wajib Variatif):** Mulai dengan pertanyaan/komentar netizen (`comment_hook`) atau fakta kontras yang memancing rasa ingin tahu, lalu jawab singkat (`"Ada ✓"`, `"Simak ✓"`). **Gunakan variasi pembuka yang berbeda di setiap video** agar tidak monoton, misalnya:
+     - *"Ada yang nanya, ...?"*
+     - *"Siapa yang penasaran, ...?"*
+     - *"Kamu pengen tau nggak, ...?"*
+     - *"Gimana ceritanya ...?"*
+     - *"Nihh kujelasin yaa, ...!"*
    - **Isi (Poin Cepat / Kronologi):** Pecah menjadi scene pendek berdurasi **3–6 detik** per poin. Setiap scene **wajib** memiliki `cards` (minimal 1 UI card/terminal/stat) dan `characters` (maskot di kanan-bawah atau kiri-bawah dengan `leaderTarget` menunjuk ke kartu).
    - **Penutup (Takeaway / Loop):** Rangkum kesimpulan tajam dan ajak diskusi/komentar.
    - Estimasi panjang naskah:

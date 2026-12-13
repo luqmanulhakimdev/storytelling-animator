@@ -1,0 +1,283 @@
+import React from "react";
+import { AbsoluteFill, Audio, staticFile, useVideoConfig } from "remotion";
+import { TransitionPresentation, TransitionSeries, springTiming } from "@remotion/transitions";
+import { fade } from "@remotion/transitions/fade";
+import { slide } from "@remotion/transitions/slide";
+import { wipe } from "@remotion/transitions/wipe";
+import { CharacterPose, CharacterRig, MascotVariant } from "./components/CharacterRig";
+import { ParallaxStage, StageTheme } from "./components/ParallaxStage";
+import { TypewriterCaptions, WordTiming } from "./components/TypewriterCaptions";
+import { DynamicCaptions } from "./components/DynamicCaptions";
+import { AnimatedProp, PropEntrance, PropType } from "./components/AnimatedProp";
+import { ShowcaseCard, ShowcaseCardType } from "./components/ShowcaseCard";
+import { TopBar } from "./components/TopBar";
+
+import defaultStoryboard from "../../project/storyboard.json";
+import defaultCaptions from "../../project/audio/captions.json";
+import defaultAudioLevels from "../../project/audio/audio_levels.json";
+
+const TRANSITION_FRAMES = 12;
+
+export interface StoryboardScene {
+  id: string;
+  narration: string;
+  duration_sec: number;
+  theme?: StageTheme;
+  transition?: "fade" | "slide" | "wipe" | "none";
+  camera?: {
+    zoomStart?: number;
+    zoomEnd?: number;
+    panX?: number;
+    panY?: number;
+    shake?: number;
+  };
+  cards?: Array<{
+    type: ShowcaseCardType;
+    x?: number;
+    y?: number;
+    width?: number;
+    stepBadge?: string;
+    headerText?: string;
+    title?: string;
+    subtitle?: string;
+    lines?: string[];
+    calloutLeft?: string;
+    calloutRight?: string;
+    value?: number;
+    suffix?: string;
+  }>;
+  characters?: Array<{
+    id: string;
+    variant?: MascotVariant;
+    pose?: CharacterPose;
+    x?: number;
+    y?: number;
+    scale?: number;
+    flipX?: boolean;
+    skinColor?: string;
+    capColor?: string;
+    leaderTarget?: { x: number; y: number };
+  }>;
+  props?: Array<{
+    type: PropType;
+    x?: number;
+    y?: number;
+    scale?: number;
+    entrance?: PropEntrance;
+    playSfx?: boolean;
+    sfxFile?: string;
+    label?: string;
+    value?: number;
+    suffix?: string;
+    imageSrc?: string;
+  }>;
+}
+
+export interface StoryboardData {
+  title: string;
+  handle?: string;
+  theme?: StageTheme;
+  captionStyle?: "typewriter" | "bottom";
+  mascotVariant?: MascotVariant;
+  fps?: number;
+  width?: number;
+  height?: number;
+  totalFrames?: number;
+  palette: {
+    bg?: string;
+    primary: string;
+    accent: string;
+    text?: string;
+  };
+  audio?: {
+    bgm?: string;
+    bgmVolume?: number;
+  };
+  scenes: StoryboardScene[];
+}
+
+export interface MainStoryProps {
+  storyboard?: StoryboardData;
+  captions?: WordTiming[];
+  audioLevels?: number[];
+}
+
+const getPresentation = (type?: string): TransitionPresentation<Record<string, unknown>> => {
+  switch (type) {
+    case "wipe":
+      return wipe({ direction: "from-left" }) as unknown as TransitionPresentation<Record<string, unknown>>;
+    case "fade":
+      return fade() as unknown as TransitionPresentation<Record<string, unknown>>;
+    case "slide":
+    default:
+      return slide({ direction: "from-right" }) as unknown as TransitionPresentation<Record<string, unknown>>;
+  }
+};
+
+export const MainStory: React.FC<MainStoryProps> = ({
+  storyboard = defaultStoryboard as StoryboardData,
+  captions = defaultCaptions as WordTiming[],
+  audioLevels = defaultAudioLevels as number[],
+}) => {
+  const { fps } = useVideoConfig();
+  const scenes = storyboard.scenes;
+  const globalTheme = storyboard.theme ?? "paper_dot";
+  const isDarkGlobal = globalTheme === "dark";
+  let accumulatedMs = 0;
+  let accumulatedFrames = 0;
+
+  const sceneThemes = scenes.reduce<Array<{ startMs: number; endMs: number; dark: boolean }>>(
+    (acc, scene) => {
+      const startMs = acc.length > 0 ? acc[acc.length - 1].endMs : 0;
+      const endMs = startMs + scene.duration_sec * 1000;
+      acc.push({ startMs, endMs, dark: sceneIsDark(scene.theme ?? globalTheme) });
+      return acc;
+    },
+    []
+  );
+
+  return (
+    <AbsoluteFill style={{ backgroundColor: storyboard.palette.bg ?? "#F6F5F0" }}>
+      <Audio src={staticFile("audio/voiceover.mp3")} />
+      {storyboard.audio?.bgm && (
+        <Audio
+          src={staticFile(storyboard.audio.bgm)}
+          volume={storyboard.audio.bgmVolume ?? 0.1}
+          loop
+        />
+      )}
+
+      <TransitionSeries>
+        {scenes.map((scene, idx) => {
+          const isLast = idx === scenes.length - 1;
+          const transitionType = scene.transition ?? "slide";
+          const hasTransition = !isLast && transitionType !== "none";
+          const exactSceneFrames = Math.max(1, Math.round(scene.duration_sec * fps));
+          const sequenceFrames = hasTransition
+            ? exactSceneFrames + TRANSITION_FRAMES
+            : exactSceneFrames;
+          const sceneTheme = scene.theme ?? globalTheme;
+          const sceneStartMs = accumulatedMs;
+          const sceneStartFrame = accumulatedFrames;
+          accumulatedMs += scene.duration_sec * 1000;
+          accumulatedFrames += exactSceneFrames;
+
+          return (
+            <React.Fragment key={scene.id}>
+              <TransitionSeries.Sequence durationInFrames={sequenceFrames}>
+                <ParallaxStage
+                  theme={sceneTheme}
+                  camera={{
+                    zoomStart: scene.camera?.zoomStart ?? 1.0,
+                    zoomEnd: scene.camera?.zoomEnd ?? 1.05,
+                    panXEnd: scene.camera?.panX ?? -24,
+                    panYEnd: scene.camera?.panY ?? 0,
+                    shake: scene.camera?.shake ?? 0,
+                  }}
+                  midgroundLayer={
+                    <>
+                      {scene.cards?.map((card, index) => (
+                        <ShowcaseCard
+                          key={`${scene.id}-card-${index}`}
+                          type={card.type}
+                          x={card.x ?? 540}
+                          y={card.y ?? 860}
+                          width={card.width ?? 820}
+                          delayFrames={index * 10}
+                          stepBadge={card.stepBadge}
+                          headerText={card.headerText}
+                          title={card.title}
+                          subtitle={card.subtitle}
+                          lines={card.lines}
+                          calloutLeft={card.calloutLeft}
+                          calloutRight={card.calloutRight}
+                          value={card.value}
+                          suffix={card.suffix}
+                          accentColor={storyboard.palette.accent}
+                        />
+                      ))}
+
+                      {scene.props?.map((prop, index) => (
+                        <AnimatedProp
+                          key={`${scene.id}-prop-${index}`}
+                          type={prop.type}
+                          x={prop.x ?? 540}
+                          y={prop.y ?? 620}
+                          scale={prop.scale ?? 1}
+                          delayFrames={index * 16}
+                          entrance={prop.entrance ?? "pop"}
+                          color={storyboard.palette.primary}
+                          accentColor={storyboard.palette.accent}
+                          playSfx={prop.playSfx ?? true}
+                          sfxFile={prop.sfxFile ?? "sfx/pop.mp3"}
+                          label={prop.label}
+                          value={prop.value}
+                          suffix={prop.suffix}
+                          imageSrc={prop.imageSrc}
+                        />
+                      ))}
+                    </>
+                  }
+                  foregroundLayer={
+                    <>
+                      {scene.characters?.map((char) => (
+                        <CharacterRig
+                          key={char.id}
+                          variant={char.variant ?? storyboard.mascotVariant ?? "pixel_cat"}
+                          pose={char.pose ?? "talking"}
+                          x={char.x ?? 760}
+                          y={char.y ?? 1480}
+                          scale={char.scale ?? 1}
+                          flipX={char.flipX ?? false}
+                          primaryColor={storyboard.palette.primary}
+                          skinColor={char.skinColor}
+                          capColor={char.capColor}
+                          leaderTarget={char.leaderTarget}
+                          captions={captions}
+                          sceneStartMs={sceneStartMs}
+                          audioLevels={audioLevels}
+                          sceneStartFrame={sceneStartFrame}
+                        />
+                      ))}
+                    </>
+                  }
+                />
+              </TransitionSeries.Sequence>
+
+              {hasTransition && (
+                <TransitionSeries.Transition
+                  presentation={getPresentation(transitionType)}
+                  timing={springTiming({
+                    config: { damping: 18, stiffness: 160, mass: 0.9 },
+                    durationInFrames: TRANSITION_FRAMES,
+                  })}
+                />
+              )}
+            </React.Fragment>
+          );
+        })}
+      </TransitionSeries>
+
+      <TopBar title={storyboard.title} handle={storyboard.handle ?? "@TheEngineer"} dark={isDarkGlobal} />
+
+      {storyboard.captionStyle === "bottom" ? (
+        <DynamicCaptions
+          captions={captions}
+          highlightColor={storyboard.palette.accent}
+          textColor={storyboard.palette.text ?? "#FFFFFF"}
+        />
+      ) : (
+        <TypewriterCaptions
+          captions={captions}
+          accentColor={storyboard.palette.accent}
+          darkBackground={sceneIsDark(globalTheme)}
+          sceneThemes={sceneThemes}
+        />
+      )}
+    </AbsoluteFill>
+  );
+};
+
+function sceneIsDark(theme: StageTheme): boolean {
+  return theme === "dark" || theme === "sage";
+}

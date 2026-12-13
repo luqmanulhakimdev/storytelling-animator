@@ -1,0 +1,157 @@
+---
+name: storytelling-animator
+description: Membuat video animasi storytelling vertikal (9:16) bergaya whiteboard/notebook motion-graphics (seperti Reels/TikTok explainer modern dengan maskot chibi, typewriter captions, UI/terminal cards, dan pan horizontal) dari ide/naskah hingga render MP4 siap upload menggunakan Remotion, AI Voiceover, dan SFX. Gunakan skill ini saat user meminta pembuatan video animasi storytelling, explainer Shorts/Reels/TikTok, atau otomatisasi produksi video animasi.
+---
+
+# Storytelling Animator Pipeline (Whiteboard & Mascot Motion-Graphics)
+
+Skill ini mengotomatiskan pembuatan video animasi storytelling vertikal (9:16) bergaya *developer notebook / whiteboard motion-graphics*:
+- **Persistent macOS TopBar** (`••• < > 📁 Judul Video | @handle`) yang tetap menempel di atas.
+- **Latar Kertas Bertekstur:** `paper_dot` (krem hangat + titik-titik bullet-journal), `paper_grid` (kotak buku catatan), `sage` (hijau sage untuk hook/outro), atau `dark`.
+- **Typewriter + 5 Variasi Kinetic Emphasis** di area kiri-atas (di bawah TopBar): teks monospace mengetik real-time dengan kursor `▊`, sementara poin-poin penting saja (angka, akhir kalimat seru/tanya, atau penekanan kunci) disorot secara bergantian dengan 5 gaya berbeda: *sage pill*, *outlined sticker*, *marker highlight*, *selection box*, dan *underline brush*.
+- **Showcase UI Cards:** `comment_hook` (kartu komentar viral), `terminal` (jendela terminal gelap dengan animasi ketik), `doc_card` (kartu dokumen berborder tegas + pill melayang), `checklist` (daftar centang/coret), dan `stat_card` (angka statistik hitung naik).
+- **Maskot Default (`pixel_cat`) + Lip-Sync Voiceover:** Kucing pixel-art berkacamata hitam yang mulutnya bergerak otomatis mengikuti *word-level timestamps* dari `voiceover.mp3` (tersedia juga opsi `chibi_head` & `chibi_full`), dilengkapi **garis putus-putus (`•••o`)** yang menunjuk ke kartu aktif.
+
+---
+
+## Tahap 1: Penulisan Naskah & Storyboard JSON
+
+1. **Gaya Naskah & Voiceover (Wajib Bahasa Lisan / Conversational Reels Style):**
+   - **Bahasa Lisan Alami:** Tulis seolah-olah sedang mengobrol santai ke kamera/teman. Gunakan kata ganti akrab (`aku`, `kamu`, `kita`) dan partikel lisan (`nih`, `tuh`, `ternyata`, `padahal`, `masalahnya`, `hasilnya?`).
+   - **Dilarang Gaya Artikel/Buku:** Hindari kalimat pasif panjang dan kata penghubung formal (`merupakan`, `oleh karena itu`, `selain itu`, `sehingga dapat disimpulkan`).
+   - **Istilah & Kalimat Bahasa Inggris:** Biarkan istilah, nama brand, atau kalimat bahasa Inggris ditulis apa adanya (misalnya `SpaceX`, `Starlink`, `Falcon 9`, `Better Than Nothing Beta`) agar diucapkan dengan pelafalan bahasa Inggris yang natural, bukan diterjemahkan atau dieja dengan logat Indonesia.
+   - **Kalimat Pendek + Tanda Baca Jelas:** Maksimal **5–9 kata per kalimat**. Selalu pakai koma (`,`), titik (`.`), atau tanda tanya (`?`) di akhir klausa agar jeda napas TTS natural dan *chunking* `TypewriterCaptions` memotong kalimat di tempat yang tepat.
+   - **Jembatan Rasa Ingin Tahu:** Setiap perpindahan scene harus memancing kelanjutan (*"Masalahnya..."*, *"Terus gimana?"*, *"Tapi tunggu dulu..."*).
+   - **0–3 detik (Hook):** Mulai dengan pertanyaan/komentar netizen (`comment_hook`) atau fakta kontras yang memancing rasa ingin tahu, lalu jawab singkat (`"Ada ✓"`, `"Nih, rahasianya..."`).
+   - **Isi (Poin Cepat / Kronologi):** Pecah menjadi scene pendek berdurasi **3–6 detik** per poin. Setiap scene **wajib** memiliki `cards` (minimal 1 UI card/terminal/stat) dan `characters` (maskot di kanan-bawah atau kiri-bawah dengan `leaderTarget` menunjuk ke kartu).
+   - **Penutup (Takeaway / Loop):** Rangkum kesimpulan tajam dan ajak diskusi/komentar.
+   - Estimasi panjang naskah:
+     - Video **45–60 detik**: ~110–140 kata (`--rate "+18%"`).
+     - Video **90 detik**: ~190–220 kata (`--rate "+22%"`).
+2. **Tata Letak Safe Zone (1080×1920):**
+   - `TopBar`: `y: 110–190` (otomatis).
+   - `TypewriterCaptions`: `y: 225–430` di kiri-atas (otomatis).
+   - `ShowcaseCard` / `AnimatedProp`: posisikan di tengah (`x: 540`, `y: 780–980`, lebar `820`).
+   - `CharacterRig` (Maskot): posisikan di kanan-bawah (`x: 780`, `y: 1460`) atau kiri-bawah (`x: 240`, `y: 1460`), atau di tengah (`x: 540`, `y: 1280`, `scale: 1.35`) saat scene Hook.
+3. Simpan ke `project/storyboard.json`:
+   ```json
+   {
+     "title": "Judul Singkat TopBar",
+     "handle": "@TheEngineer",
+     "theme": "paper_dot",
+     "captionStyle": "typewriter",
+     "mascotVariant": "pixel_cat",
+     "fps": 60,
+     "width": 1080,
+     "height": 1920,
+     "palette": {
+       "bg": "#F6F5F0",
+       "primary": "#22252A",
+       "accent": "#4E6351",
+       "text": "#18181B"
+     },
+     "scenes": [
+       {
+         "id": "scene_01",
+         "theme": "paper_dot",
+         "narration": "Ada yang nanya gimana cara kerjanya? Ini penjelasannya.",
+         "duration_sec": 4.0,
+         "transition": "slide",
+         "camera": { "zoomStart": 1.0, "zoomEnd": 1.05, "panX": -24, "shake": 0 },
+         "cards": [
+           {
+             "type": "comment_hook",
+             "x": 540,
+             "y": 720,
+             "headerText": "Komentar",
+             "title": "Emang beneran bisa?",
+             "calloutRight": "BISA ✓"
+           }
+         ],
+         "characters": [
+           {
+             "id": "mascot",
+             "variant": "pixel_cat",
+             "pose": "talking",
+             "x": 540,
+             "y": 1220,
+             "scale": 1.25,
+             "leaderTarget": { "x": 540, "y": 860 }
+           }
+         ]
+       }
+     ]
+   }
+   ```
+   - **Theme (`theme`):** `paper_dot`, `paper_grid`, `sage`, `dark`.
+   - **Kartu (`cards[].type`):**
+     - `comment_hook`: kartu komentar gelap + badge jawaban (`calloutRight`).
+     - `terminal`: jendela terminal gelap (`title` = perintah ketik `> ...`, `lines` = output, `headerText` = judul bar).
+     - `doc_card`: kartu putih berborder (`headerText`, `title`, `subtitle`, `lines`, `calloutLeft`, `calloutRight`, `stepBadge`).
+     - `checklist`: daftar item (`lines` diawali `[✓] ` atau `[X] ` untuk dicoret).
+     - `stat_card`: angka statistik animasi hitung naik (`value`, `suffix`, `title`).
+   - **Maskot (`characters[]`):** `variant` (`pixel_cat` default dengan lip-sync otomatis, atau `chibi_head` / `chibi_full`), `pose` (`idle`, `walking`, `pointing`, `shocked`, `talking`, `happy`, `sad`, `thinking`), `leaderTarget` (`{ x, y }`).
+   - **Transisi (`transition`):** `slide` (default pan horizontal), `wipe`, `fade`, `none`.
+
+## Tahap 2: Voiceover, Word-Level Timestamp & Auto-Sync
+
+Tersedia **3 opsi voiceover** (pilih sesuai kebutuhan):
+
+1. **Opsi A — Gemini AI Studio TTS Otomatis (Paling Natural / Mirip Manusia, butuh `GEMINI_API_KEY`):**
+   ```bash
+   GEMINI_API_KEY="your_key" /home/luqmanul/.gemini/config/skills/storytelling-animator/.venv/bin/python \
+     /home/luqmanul/.gemini/config/skills/storytelling-animator/scripts/generate_tts_and_subs.py \
+     --storyboard project/storyboard.json \
+     --out project/audio \
+     --provider gemini \
+     --voice Orus \
+     --single-call
+   ```
+   *(Flag `--single-call` sangat disarankan untuk free tier agar seluruh naskah disintesis dalam 1 request API saja tanpa terkena rate limit 429. Bisa ganti `--voice` ke `Orus`, `Puck`, `Kore`, `Aoede`, `Charon`, dll.)*
+   - Untuk mode Edge TTS (`--provider edge`), default-nya memakai suara multilingual (`en-US-AndrewMultilingualNeural` atau `en-US-AvaMultilingualNeural`) agar istilah Inggris (`SpaceX`, `Starlink`, `AI`) diucapkan dengan pelafalan Inggris yang natural, bukan logat Indonesia.
+
+2. **Opsi B — Import Audio Manual dari `aistudio.google.com/generate-speech` (Gratis via Web UI / Rekaman Sendiri):**
+   Download file audio dari AI Studio (`.wav`/`.mp3`), lalu jalankan:
+   ```bash
+   /home/luqmanul/.gemini/config/skills/storytelling-animator/.venv/bin/python \
+     /home/luqmanul/.gemini/config/skills/storytelling-animator/scripts/generate_tts_and_subs.py \
+     --storyboard project/storyboard.json \
+     --out project/audio \
+     --from-audio path/to/aistudio_voice.wav
+   ```
+
+3. **Opsi C — Edge TTS (Gratis Tanpa API Key):**
+   ```bash
+   /home/luqmanul/.gemini/config/skills/storytelling-animator/.venv/bin/python \
+     /home/luqmanul/.gemini/config/skills/storytelling-animator/scripts/generate_tts_and_subs.py \
+     --storyboard project/storyboard.json \
+     --out project/audio \
+     --provider edge \
+     --voice id-ID-GadisNeural \
+     --rate "+18%"
+   ```
+
+Semua opsi di atas otomatis menghasilkan `project/audio/voiceover.mp3`, `project/audio/captions.json`, serta menyinkronkan `duration_sec` dan `totalFrames` di `project/storyboard.json`.
+
+## Tahap 3: Setup & Komposisi Proyek Remotion
+
+1. Jalankan skrip setup untuk menginisialisasi `remotion-studio/`, menginstal `@remotion/transitions` & `@remotion/google-fonts`, serta menyalin seluruh template, `Root.tsx`, `public/sfx/`, dan `voiceover.mp3`:
+   ```bash
+   bash /home/luqmanul/.gemini/config/skills/storytelling-animator/scripts/init_studio.sh remotion-studio
+   ```
+2. Jika memakai BGM (`audio.bgm`), salin file ke `remotion-studio/public/audio/bgm.mp3`.
+
+## Tahap 4: Verifikasi Visual & Render MP4
+
+1. Ambil cuplikan frame (*still frames*) awal, tengah, dan akhir untuk memastikan tidak ada elemen bertumpuk dengan `TopBar` atau `TypewriterCaptions`:
+   ```bash
+   cd remotion-studio
+   npx remotion still src/index.ts MainStory out/preview_hook.png --frame=55
+   npx remotion still src/index.ts MainStory out/preview_mid.png --frame=1200
+   npx remotion still src/index.ts MainStory out/preview_end.png --frame=2400
+   ```
+2. Periksa hasil gambar preview. Jika sudah rapi, render video final Full HD 60fps:
+   ```bash
+   npx remotion render src/index.ts MainStory out/final_story.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p
+   ```
+3. Laporkan lokasi file `out/final_story.mp4`, durasi total, dan ringkasan scene ke user.

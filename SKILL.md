@@ -106,7 +106,7 @@ Skill ini mengotomatiskan pembuatan video animasi storytelling vertikal (9:16) b
      - `pawAction` (khusus `pixel_cat`): `none`, `point_up` (kaki kucing menunjuk papan), `cheer` (dua kaki kucing terangkat gembira).
      - `leaderTarget`: `{ x, y }` (garis putus-putus otomatis putih pada latar `dark`/`sage`, hitam pada latar terang/pastel).
    - **Posisi Writing (`captionPosition`):** `"top"` (kiri-atas di bawah TopBar), `"middle"` (tengah rapi di antara kartu atas `y: 550` dan maskot bawah `y: 1490`), atau `"bottom"` (kiri-bawah di atas safe zone UI).
-   - **Efek Background (`bgEffect`):** `"none"` (default) atau `"growth_bars"` (grafik bar raksasa + garis tren naik animasi di belakang papan, cocok untuk scene valuasi/pertumbuhan).
+   - **Efek Background (`bgEffect`):** `"none"` (default), `"growth_bars"` (grafik bar raksasa + garis tren naik animasi di belakang papan, cocok untuk scene valuasi/pertumbuhan), atau `"circuit_pulse"` (jalur sirkuit PCB menyala dengan pulsa data mengalir + via pads, cocok untuk topik hardware/komputer/AI/penutup tech).
    - **Foto Tokoh / Logo / Gambar (`props[].type: "custom_image"`):** Mendukung 4 gaya bingkai artistik lewat `frameStyle`:
      - `"polaroid"` (default): kartu Polaroid putih berborder tebal (`imageSrc: "images/nama.jpg"`, `label: "Nama Tokoh"`).
      - `"tape"`: kartu Polaroid dengan aksen **selotip washi kuning** di atasnya (nuansa scrapbook/notebook).

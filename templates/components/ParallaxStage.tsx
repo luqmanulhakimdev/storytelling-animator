@@ -22,7 +22,7 @@ export interface CameraConfig {
   shake?: number;
 }
 
-export type BackgroundEffect = "none" | "growth_bars";
+export type BackgroundEffect = "none" | "growth_bars" | "circuit_pulse";
 
 export interface ParallaxStageProps {
   theme?: StageTheme;
@@ -186,6 +186,72 @@ export const ParallaxStage: React.FC<ParallaxStageProps> = ({
               })}
               opacity={0.45}
             />
+          </svg>
+        )}
+        {bgEffect === "circuit_pulse" && (
+          <svg
+            width="1080"
+            height="1920"
+            viewBox="0 0 1080 1920"
+            style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+          >
+            <defs>
+              <radialGradient id={`${patternId}-glow`} cx="50%" cy="55%" r="55%">
+                <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.16" />
+                <stop offset="55%" stopColor="#FACC15" stopOpacity="0.06" />
+                <stop offset="100%" stopColor="#000000" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            <rect width="1080" height="1920" fill={`url(#${patternId}-glow)`} />
+            {[
+              { d: "M 0 320 L 220 320 L 320 420 L 320 760 L 180 900 L 180 1920", color: "#FDE047" },
+              { d: "M 1080 280 L 860 280 L 760 380 L 760 820 L 900 960 L 900 1920", color: "#38BDF8" },
+              { d: "M 0 1240 L 160 1240 L 280 1120 L 540 1120 L 660 1240 L 1080 1240", color: "#4ADE80" },
+              { d: "M 540 0 L 540 240 L 420 360 L 420 1560 L 540 1680 L 540 1920", color: "#FDE047" },
+              { d: "M 0 1680 L 260 1680 L 360 1580 L 720 1580 L 820 1680 L 1080 1680", color: "#38BDF8" },
+            ].map((trace, i) => {
+              const dashOffset = ((frame * 5 + i * 240) % 2400) * -1;
+              return (
+                <g key={i}>
+                  <path
+                    d={trace.d}
+                    fill="none"
+                    stroke="#FFFFFF"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    opacity={0.14}
+                  />
+                  <path
+                    d={trace.d}
+                    fill="none"
+                    stroke={trace.color}
+                    strokeWidth="6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeDasharray="140 2260"
+                    strokeDashoffset={dashOffset}
+                    opacity={0.62}
+                  />
+                </g>
+              );
+            })}
+            {/* Subtle circuit via pads */}
+            {[
+              [220, 320],
+              [320, 760],
+              [860, 280],
+              [760, 820],
+              [280, 1120],
+              [660, 1240],
+              [360, 1580],
+              [720, 1580],
+            ].map(([cx, cy], idx) => (
+              <g key={idx} opacity={0.32}>
+                <circle cx={cx} cy={cy} r="10" fill="none" stroke="#FDE047" strokeWidth="3" />
+                <circle cx={cx} cy={cy} r="4" fill="#FFFFFF" />
+              </g>
+            ))}
           </svg>
         )}
         {backgroundLayer}

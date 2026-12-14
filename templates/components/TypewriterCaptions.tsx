@@ -76,7 +76,7 @@ const STOPWORDS = new Set([
 
 export const TypewriterCaptions: React.FC<TypewriterCaptionsProps> = ({
   captions,
-  wordsPerChunk = 9,
+  wordsPerChunk = 11,
   accentColor = "#4E6351",
   darkBackground = false,
   sceneThemes = [],
@@ -102,7 +102,7 @@ export const TypewriterCaptions: React.FC<TypewriterCaptionsProps> = ({
 
       const endsSentence = /[.?!]$/.test(wordItem.word.trim());
       const nextWord = captions[i + 1];
-      const hasLongPauseAfter = nextWord ? nextWord.startMs - wordItem.endMs > 680 : false;
+      const hasLongPauseAfter = nextWord ? nextWord.startMs - wordItem.endMs > 850 : false;
 
       if (endsSentence || hasLongPauseAfter || current.length >= wordsPerChunk) {
         result.push(current);

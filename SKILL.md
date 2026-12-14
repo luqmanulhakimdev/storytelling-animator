@@ -174,7 +174,7 @@ Semua opsi di atas otomatis menghasilkan `project/audio/voiceover.mp3`, `project
    ```
 2. Jika memakai BGM (`audio.bgm`), salin file ke `remotion-studio/public/audio/bgm.mp3`.
 
-## Tahap 4: Verifikasi Visual & Render MP4
+## Tahap 4: Verifikasi Visual, Render MP4 & Generate `thumbnail.png`
 
 1. Ambil cuplikan frame (*still frames*) awal, tengah, dan akhir untuk memastikan tidak ada elemen bertumpuk dengan `TopBar` atau `TypewriterCaptions`:
    ```bash
@@ -187,4 +187,8 @@ Semua opsi di atas otomatis menghasilkan `project/audio/voiceover.mp3`, `project
    ```bash
    npx remotion render src/index.ts MainStory out/final_story.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p
    ```
-3. Laporkan lokasi file `out/final_story.mp4`, durasi total, dan ringkasan scene ke user.
+3. **WAJIB generate `out/thumbnail.png` (`1080×1920`)** pada setiap produksi video menggunakan `npx remotion still src/index.ts MainStory out/thumbnail.png --frame=55 --props=thumbnail_props.json` dengan desain cover yang *click-worthy*:
+   - Tema kontras (`dark` + `bgEffect: "growth_bars"` atau tema senada dengan cerita).
+   - Kartu judul singkat & *punchy* (`doc_card` dengan `calloutLeft` & `calloutRight` kontras).
+   - Kolase abstrak 2 visual utama (foto tokoh / peta / produk dengan `frameStyle: "circle"` / `"tape"`) + 2–4 stiker pendukung (`frameStyle: "sticker"`) yang melayang mengorbit maskot `pixel_cat` ceria di tengah-bawah (`captions: []`).
+4. Laporkan lokasi file `out/final_story.mp4`, `out/thumbnail.png`, durasi total, dan ringkasan scene ke user.

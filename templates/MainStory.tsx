@@ -4,7 +4,13 @@ import { TransitionPresentation, TransitionSeries, springTiming } from "@remotio
 import { fade } from "@remotion/transitions/fade";
 import { slide } from "@remotion/transitions/slide";
 import { wipe } from "@remotion/transitions/wipe";
-import { CharacterPose, CharacterRig, MascotVariant } from "./components/CharacterRig";
+import {
+  CharacterPose,
+  CharacterRig,
+  GlassesMode,
+  MascotVariant,
+  PawAction,
+} from "./components/CharacterRig";
 import { ParallaxStage, StageTheme } from "./components/ParallaxStage";
 import { TypewriterCaptions, WordTiming } from "./components/TypewriterCaptions";
 import { DynamicCaptions } from "./components/DynamicCaptions";
@@ -23,6 +29,7 @@ export interface StoryboardScene {
   narration: string;
   duration_sec: number;
   theme?: StageTheme;
+  captionPosition?: "top" | "bottom";
   transition?: "fade" | "slide" | "wipe" | "none";
   camera?: {
     zoomStart?: number;
@@ -57,6 +64,8 @@ export interface StoryboardScene {
     skinColor?: string;
     capColor?: string;
     leaderTarget?: { x: number; y: number };
+    glassesMode?: GlassesMode;
+    pawAction?: PawAction;
   }>;
   props?: Array<{
     type: PropType;
@@ -126,15 +135,19 @@ export const MainStory: React.FC<MainStoryProps> = ({
   let accumulatedMs = 0;
   let accumulatedFrames = 0;
 
-  const sceneThemes = scenes.reduce<Array<{ startMs: number; endMs: number; dark: boolean }>>(
-    (acc, scene) => {
-      const startMs = acc.length > 0 ? acc[acc.length - 1].endMs : 0;
-      const endMs = startMs + scene.duration_sec * 1000;
-      acc.push({ startMs, endMs, dark: sceneIsDark(scene.theme ?? globalTheme) });
-      return acc;
-    },
-    []
-  );
+  const sceneThemes = scenes.reduce<
+    Array<{ startMs: number; endMs: number; dark: boolean; captionPosition: "top" | "bottom" }>
+  >((acc, scene) => {
+    const startMs = acc.length > 0 ? acc[acc.length - 1].endMs : 0;
+    const endMs = startMs + scene.duration_sec * 1000;
+    acc.push({
+      startMs,
+      endMs,
+      dark: sceneIsDark(scene.theme ?? globalTheme),
+      captionPosition: scene.captionPosition ?? "top",
+    });
+    return acc;
+  }, []);
 
   return (
     <AbsoluteFill style={{ backgroundColor: storyboard.palette.bg ?? "#F6F5F0" }}>
@@ -233,6 +246,9 @@ export const MainStory: React.FC<MainStoryProps> = ({
                           skinColor={char.skinColor}
                           capColor={char.capColor}
                           leaderTarget={char.leaderTarget}
+                          leaderColor={sceneIsDark(sceneTheme) ? "#FFFFFF" : "#111111"}
+                          glassesMode={char.glassesMode}
+                          pawAction={char.pawAction}
                           captions={captions}
                           sceneStartMs={sceneStartMs}
                           audioLevels={audioLevels}

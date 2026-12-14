@@ -18,11 +18,11 @@ An end-to-end **Antigravity / AI Agent Skill** for automating vertical (`9:16`, 
 | Component | Description |
 | --- | --- |
 | `TopBar.tsx` | Persistent macOS-style top header bar (`••• < > 📁 Title \| @TheEngineer`) with a mini pixel-cat mascot avatar. |
-| `ParallaxStage.tsx` | Multi-layer parallax canvas with 4 built-in themes (`paper_dot`, `paper_grid`, `sage`, `dark`), cubic camera easing, optional camera shake, and subtle exit-blur depth on transitions. |
-| `TypewriterCaptions.tsx` | Upper-left monospace typewriter captions (`JetBrains Mono`) with a blinking cursor (`▊`) and **5 selective kinetic emphasis styles** (`sage_pill`, `outlined_sticker`, `marker_highlight`, `selection_box`, `underline_brush`) triggered only on key points. |
+| `ParallaxStage.tsx` | Multi-layer parallax canvas with 9 themes (`paper_dot`, `paper_grid`, `sage`, `dark`, `pastel_blue`, `pastel_peach`, `pastel_lavender`, `pastel_mint`, `pastel_sand`), cubic camera easing, optional camera shake, and exit-blur depth. |
+| `TypewriterCaptions.tsx` | Monospace typewriter captions (`JetBrains Mono`) supporting per-scene `"top"` or `"bottom"` positioning, blinking cursor (`▊`), and **5 selective kinetic emphasis styles** (`sage_pill`, `outlined_sticker`, `marker_highlight`, `selection_box`, `underline_brush`) triggered only on key points. |
 | `ShowcaseCard.tsx` | Interactive whiteboard UI cards (`comment_hook`, `terminal`, `doc_card`, `checklist`, `stat_card`) with staggered pop-up callout pills, floating micro-motion, and `sfx/pop.mp3`. |
-| `CharacterRig.tsx` | Expressive mascot system featuring **`pixel_cat`** (default sunglasses pixel-art cat), `chibi_head`, and `chibi_full`, with **frame-accurate 60fps audio-envelope lip-sync** and curved dotted leader lines (`•••o`) pointing to active cards. |
-| `AnimatedProp.tsx` | 12 built-in vector props (`lightbulb`, `airplane`, `chart_up`, `question_mark`, `warning_sign`, `target`, `clock`, `money`, `brain`, `rocket`, `shield`, `heart`), animated `stat_card`, and `custom_image` support. |
+| `CharacterRig.tsx` | Expressive mascot system (`pixel_cat` default, `chibi_head`, `chibi_full`) with **60fps audio-envelope lip-sync**, emotions (`happy`, `laughing`, `excited`, `shocked`, `pointing`, `sad`, `thinking`), `glassesMode` (`on`/`off`/`lowered`/`toggle`), `pawAction` (`point_up`/`cheer`), and contrast-aware dotted leader lines (white on `dark`/`sage`). |
+| `AnimatedProp.tsx` | 20+ contextual animated props (`stars_moon`, `rocket`, `space_shuttle`, `satellite`, `computer`, `cyberpunk_robot`, `gadgets`, `radio_wave`, `radar_dish`, `lightbulb`, `chart_up`, etc.) plus `stat_card` and `custom_image` support—used selectively (max 1–2 per scene) only when matching scene context. |
 | `DynamicCaptions.tsx` | Optional bottom-centered bold word-by-word captions (`Montserrat`). |
 
 ### Composition & Entrypoints (`templates/`)

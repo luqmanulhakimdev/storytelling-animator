@@ -7,8 +7,9 @@ description: Membuat video animasi storytelling vertikal (9:16) bergaya whiteboa
 
 Skill ini mengotomatiskan pembuatan video animasi storytelling vertikal (9:16) bergaya *developer notebook / whiteboard motion-graphics*:
 - **Persistent macOS TopBar** (`••• < > 📁 Judul Video | @handle`) yang tetap menempel di atas.
-- **Latar Kertas Bertekstur:** `paper_dot` (krem hangat + titik-titik bullet-journal), `paper_grid` (kotak buku catatan), `sage` (hijau sage untuk hook/outro), atau `dark`.
-- **Typewriter + 5 Variasi Kinetic Emphasis** di area kiri-atas (di bawah TopBar): teks monospace mengetik real-time dengan kursor `▊`, sementara poin-poin penting saja (angka, akhir kalimat seru/tanya, atau penekanan kunci) disorot secara bergantian dengan 5 gaya berbeda: *sage pill*, *outlined sticker*, *marker highlight*, *selection box*, dan *underline brush*.
+- **Latar Kertas & Pastel Variatif:** `paper_dot` (krem hangat + titik), `paper_grid` (kotak buku catatan), `sage` (hijau sage), `dark` (hitam pekat), serta 5 tema pastel kalem: `pastel_blue`, `pastel_peach`, `pastel_lavender`, `pastel_mint`, dan `pastel_sand`. (Garis putus-putus maskot otomatis berwarna **putih** di latar `dark` & `sage` agar tetap kontras).
+- **Typewriter + 5 Variasi Kinetic Emphasis (Atas & Bawah):** Teks monospace mengetik real-time (`▊`) yang posisinya bisa divariasikan per-scene di **atas (`captionPosition: "top"`)** maupun **bawah (`captionPosition: "bottom"`)**, dengan 5 gaya penekanan khusus poin penting (*sage pill*, *outlined sticker*, *marker highlight*, *selection box*, *underline brush*).
+- **Animasi Kontekstual Selektif (`AnimatedProp`):** Gunakan **maksimal 1–2 prop animasi** di ruang kosong **hanya ketika benar-benar relevan dengan konteks narasi scene** (jangan menumpuk terlalu banyak agar layar tetap bersih dan fokus; jika kartu + maskot sudah cukup padat, tidak perlu menambah prop). Pilihan animasi: `stars_moon`, `rocket`, `space_shuttle`, `satellite`, `computer`, `cyberpunk_robot`, `gadgets`, `radio_wave`, `radar_dish`, `lightbulb`, `chart_up`, dll.
 - **Showcase UI Cards:** `comment_hook` (kartu komentar viral), `terminal` (jendela terminal gelap dengan animasi ketik), `doc_card` (kartu dokumen berborder tegas + pill melayang), `checklist` (daftar centang/coret), dan `stat_card` (angka statistik hitung naik).
 - **Maskot Default (`pixel_cat`) + Lip-Sync Voiceover:** Kucing pixel-art berkacamata hitam yang mulutnya bergerak otomatis mengikuti *word-level timestamps* dari `voiceover.mp3` (tersedia juga opsi `chibi_head` & `chibi_full`), dilengkapi **garis putus-putus (`•••o`)** yang menunjuk ke kartu aktif.
 
@@ -88,14 +89,24 @@ Skill ini mengotomatiskan pembuatan video animasi storytelling vertikal (9:16) b
      ]
    }
    ```
-   - **Theme (`theme`):** `paper_dot`, `paper_grid`, `sage`, `dark`.
+   - **Theme (`theme`):** `paper_dot`, `paper_grid`, `sage`, `dark`, `pastel_blue`, `pastel_peach`, `pastel_lavender`, `pastel_mint`, `pastel_sand` (variasikan tema antar-scene agar tidak monoton!).
    - **Kartu (`cards[].type`):**
      - `comment_hook`: kartu komentar gelap + badge jawaban (`calloutRight`).
      - `terminal`: jendela terminal gelap (`title` = perintah ketik `> ...`, `lines` = output, `headerText` = judul bar).
      - `doc_card`: kartu putih berborder (`headerText`, `title`, `subtitle`, `lines`, `calloutLeft`, `calloutRight`, `stepBadge`).
      - `checklist`: daftar item (`lines` diawali `[✓] ` atau `[X] ` untuk dicoret).
      - `stat_card`: angka statistik animasi hitung naik (`value`, `suffix`, `title`).
-   - **Maskot (`characters[]`):** `variant` (`pixel_cat` default dengan lip-sync otomatis, atau `chibi_head` / `chibi_full`), `pose` (`idle`, `walking`, `pointing`, `shocked`, `talking`, `happy`, `sad`, `thinking`), `leaderTarget` (`{ x, y }`).
+   - **Maskot (`characters[]`):**
+     - `variant`: `pixel_cat` (default dengan lip-sync 60fps), `chibi_head`, `chibi_full`.
+     - `pose`: `idle`, `talking`, `happy` (senang), `laughing` (tertawa `^ ^`), `excited` (semangat/antusias + bintang), `shocked` (terkejut `O O`), `pointing` (menunjuk papan pakai kaki kucing), `sad`, `thinking`, `walking`.
+     - `glassesMode` (khusus `pixel_cat`): `on` (pakai kacamata), `off` (lepas kacamata tampilkan mata ekspresif), `lowered` (kacamata melorot ke hidung), `toggle` (animasi melepas kacamata di tengah scene).
+     - `pawAction` (khusus `pixel_cat`): `none`, `point_up` (kaki kucing menunjuk papan), `cheer` (dua kaki kucing terangkat gembira).
+     - `leaderTarget`: `{ x, y }` (garis putus-putus otomatis putih pada latar `dark`/`sage`, hitam pada latar terang/pastel).
+   - **Posisi Writing (`captionPosition`):** `"top"` (kiri-atas di bawah TopBar) atau `"bottom"` (kiri-bawah di atas safe zone UI). Variasikan antar scene—misal saat `captionPosition: "bottom"`, taruh `ShowcaseCard` agak ke atas (`y: 660`) dan maskot di samping-tengah (`y: 1180`) agar ruang terasa dinamis.
+   - **Animasi Kontekstual (`props[].type`):** Opsional, gunakan **maksimal 1–2 prop saja** dan **hanya jika benar-benar sesuai konteks scene** (posisikan rapi di area kosong seperti pojok kanan-atas `x: 840, y: 390` atau kiri-bawah `x: 240, y: 1420` berseberangan dengan maskot, jangan berlebihan):
+     - Antariksa & Sinyal: `stars_moon`, `rocket`, `space_shuttle`, `satellite`, `radio_wave`, `radar_dish`, `airplane`
+     - Teknologi & AI: `computer`, `cyberpunk_robot`, `gadgets` (MacBook + Tablet + HP), `brain`, `lightbulb`
+     - Bisnis & Umum: `chart_up`, `money`, `clock`, `target`, `shield`, `heart`, `warning_sign`, `question_mark`, `custom_image`
    - **Transisi (`transition`):** `slide` (default pan horizontal), `wipe`, `fade`, `none`.
 
 ## Tahap 2: Voiceover, Word-Level Timestamp & Auto-Sync

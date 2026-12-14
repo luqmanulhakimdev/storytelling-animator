@@ -1,7 +1,16 @@
 import React, { useId } from "react";
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 
-export type StageTheme = "paper_dot" | "paper_grid" | "sage" | "dark";
+export type StageTheme =
+  | "paper_dot"
+  | "paper_grid"
+  | "sage"
+  | "dark"
+  | "pastel_blue"
+  | "pastel_peach"
+  | "pastel_lavender"
+  | "pastel_mint"
+  | "pastel_sand";
 
 export interface CameraConfig {
   zoomStart?: number;
@@ -22,11 +31,19 @@ export interface ParallaxStageProps {
   foregroundLayer?: React.ReactNode;
 }
 
-const THEME_DEFAULTS: Record<StageTheme, { bg: string; patternColor: string; opacity: number }> = {
-  paper_dot: { bg: "#F6F5F0", patternColor: "#9CA3AF", opacity: 0.35 },
-  paper_grid: { bg: "#F7F5EE", patternColor: "#CBD5E1", opacity: 0.45 },
-  sage: { bg: "#4E6351", patternColor: "#FFFFFF", opacity: 0.16 },
-  dark: { bg: "#141414", patternColor: "#FFFFFF", opacity: 0.08 },
+const THEME_DEFAULTS: Record<
+  StageTheme,
+  { bg: string; patternColor: string; opacity: number; pattern: "dot" | "grid" }
+> = {
+  paper_dot: { bg: "#F6F5F0", patternColor: "#9CA3AF", opacity: 0.35, pattern: "dot" },
+  paper_grid: { bg: "#F7F5EE", patternColor: "#CBD5E1", opacity: 0.45, pattern: "grid" },
+  sage: { bg: "#4E6351", patternColor: "#FFFFFF", opacity: 0.16, pattern: "dot" },
+  dark: { bg: "#141414", patternColor: "#FFFFFF", opacity: 0.08, pattern: "grid" },
+  pastel_blue: { bg: "#EEF4FA", patternColor: "#93B4D4", opacity: 0.42, pattern: "dot" },
+  pastel_peach: { bg: "#FDF3EB", patternColor: "#D4A987", opacity: 0.4, pattern: "dot" },
+  pastel_lavender: { bg: "#F3F0FA", patternColor: "#AEA1D1", opacity: 0.4, pattern: "dot" },
+  pastel_mint: { bg: "#EDF7F2", patternColor: "#94C2AF", opacity: 0.45, pattern: "grid" },
+  pastel_sand: { bg: "#F5EFE6", patternColor: "#C4B299", opacity: 0.45, pattern: "grid" },
 };
 
 export const ParallaxStage: React.FC<ParallaxStageProps> = ({
@@ -100,7 +117,7 @@ export const ParallaxStage: React.FC<ParallaxStageProps> = ({
       >
         <svg width="100%" height="100%" opacity={themeStyle.opacity}>
           <defs>
-            {theme === "paper_grid" || theme === "dark" ? (
+            {themeStyle.pattern === "grid" ? (
               <pattern id={patternId} width="72" height="72" patternUnits="userSpaceOnUse">
                 <path
                   d="M 72 0 L 0 0 0 72"
@@ -146,7 +163,7 @@ export const ParallaxStage: React.FC<ParallaxStageProps> = ({
           background:
             theme === "dark" || theme === "sage"
               ? "radial-gradient(circle at center, transparent 60%, rgba(0, 0, 0, 0.35) 100%)"
-              : "radial-gradient(circle at center, transparent 62%, rgba(0, 0, 0, 0.08) 100%)",
+              : "radial-gradient(circle at center, transparent 62%, rgba(0, 0, 0, 0.07) 100%)",
           pointerEvents: "none",
         }}
       />

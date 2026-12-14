@@ -23,6 +23,7 @@ export interface SceneThemeWindow {
   startMs: number;
   endMs: number;
   dark: boolean;
+  captionPosition?: "top" | "bottom";
 }
 
 export type EmphasisVariant =
@@ -89,6 +90,7 @@ export const TypewriterCaptions: React.FC<TypewriterCaptionsProps> = ({
     (s) => currentTimeMs >= s.startMs && currentTimeMs < s.endMs
   );
   const isDark = activeSceneTheme ? activeSceneTheme.dark : darkBackground;
+  const activePosition = activeSceneTheme?.captionPosition ?? "top";
 
   const chunks = useMemo(() => {
     const result: WordTiming[][] = [];
@@ -296,9 +298,10 @@ export const TypewriterCaptions: React.FC<TypewriterCaptionsProps> = ({
   return (
     <AbsoluteFill
       style={{
-        justifyContent: "flex-start",
+        justifyContent: activePosition === "bottom" ? "flex-end" : "flex-start",
         alignItems: "flex-start",
-        paddingTop: topOffset,
+        paddingTop: activePosition === "bottom" ? 0 : topOffset,
+        paddingBottom: activePosition === "bottom" ? 210 : 0,
         paddingLeft: 80,
         paddingRight: 80,
         pointerEvents: "none",

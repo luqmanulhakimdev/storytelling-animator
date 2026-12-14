@@ -9,10 +9,14 @@ export type CharacterPose =
   | "shocked"
   | "talking"
   | "happy"
+  | "laughing"
+  | "excited"
   | "sad"
   | "thinking";
 
 export type MascotVariant = "pixel_cat" | "chibi_head" | "chibi_full";
+export type GlassesMode = "on" | "off" | "lowered" | "toggle";
+export type PawAction = "none" | "point_up" | "cheer";
 
 export interface CharacterRigProps {
   variant?: MascotVariant;
@@ -25,6 +29,9 @@ export interface CharacterRigProps {
   skinColor?: string;
   capColor?: string;
   leaderTarget?: { x: number; y: number };
+  leaderColor?: string;
+  glassesMode?: GlassesMode;
+  pawAction?: PawAction;
   captions?: WordTiming[];
   sceneStartMs?: number;
   audioLevels?: number[];
@@ -33,10 +40,10 @@ export interface CharacterRigProps {
 
 const PIXEL_CAT_GRID = 28;
 
-// 28x28 pixel art cat with sunglasses (0 = transparent, 1 = outline #111111, 2 = grey fur #94A3B8,
-// 3 = dark grey fur #64748B, 4 = cream fur #FEFCE8, 5 = pink ear/nose #FB7185, 6 = glasses glint #FFFFFF,
-// 7 = cyan accent #22D3EE)
-const CAT_BASE_ROWS: string[] = [
+// Base 28x28 pixel-art cat WITHOUT sunglasses (so sunglasses can be rendered/animated separately!)
+// 1=#111111 outline, 2=#9CA3AF grey fur, 3=#64748B dark grey fur, 4=#FEFCE8 cream fur,
+// 5=#FB7185 pink ear/nose, 7=#38BDF8 cyan accent
+const CAT_BODY_ROWS: string[] = [
   "............................",
   "............................",
   ".....11............11.......",
@@ -46,11 +53,11 @@ const CAT_BASE_ROWS: string[] = [
   "....122222222222222331......",
   "....122222224422223331......",
   "....122222224422223331......",
-  "...1111111111111111111111...",
-  "...1661111111111661111111...",
-  "...1166111111111166111111...",
-  "...1116611111..1116611111...",
-  "....111111144441111111331...",
+  "....122222244442223331......",
+  "....122222444444223331......",
+  "....122222444444223331......",
+  "....122222444444223331......",
+  "....122224444444223331......",
   "....122224445544422333771...",
   "....122244444444442337771...",
   "....144444444444444377771...",
@@ -65,6 +72,15 @@ const CAT_BASE_ROWS: string[] = [
   "............................",
   "............................",
   "............................",
+];
+
+// Separate pixel sunglasses layer (rows 9-13)
+const GLASSES_ROWS: Array<{ y: number; row: string }> = [
+  { y: 9, row: "...1111111111111111111111..." },
+  { y: 10, row: "...1661111111111661111111..." },
+  { y: 11, row: "...1166111111111166111111..." },
+  { y: 12, row: "...1116611111..1116611111..." },
+  { y: 13, row: "....1111111....1111111......" },
 ];
 
 const CAT_PALETTE: Record<string, string> = {
@@ -88,6 +104,9 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
   skinColor = "#FCD5B5",
   capColor = "#2A2C30",
   leaderTarget,
+  leaderColor = "#111111",
+  glassesMode,
+  pawAction,
   captions = [],
   sceneStartMs = 0,
   audioLevels = [],
@@ -117,7 +136,11 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
   });
 
   const floatY =
-    pose === "happy"
+    pose === "excited"
+      ? Math.abs(Math.sin(frame * 0.34)) * -14
+      : pose === "laughing"
+      ? Math.sin(frame * 0.65) * 6
+      : pose === "happy"
       ? Math.abs(Math.sin(frame * 0.22)) * -10
       : pose === "sad"
       ? Math.sin(frame * 0.06) * 2 + 5
@@ -128,17 +151,24 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
   const eyeScaleY = pose === "shocked" ? 1.3 : pose === "sad" ? 0.65 : frame % 95 < 4 ? 0.1 : 1;
   const mouthOpen = isSpeaking
     ? 4 + Math.abs(Math.sin(frame * 0.55)) * 7
-    : pose === "shocked"
+    : pose === "shocked" || pose === "laughing"
     ? 10
     : 0;
 
-  const headTilt = isSpeaking
-    ? Math.sin(frame * 0.24) * 3
-    : pose === "thinking"
-    ? 8
-    : pose === "shocked"
-    ? -6
-    : Math.sin(frame * 0.06) * 1.5;
+  const headTilt =
+    pose === "laughing"
+      ? Math.sin(frame * 0.5) * 5
+      : pose === "excited"
+      ? Math.sin(frame * 0.3) * 4
+      : isSpeaking
+      ? Math.sin(frame * 0.24) * 3
+      : pose === "thinking"
+      ? 8
+      : pose === "shocked"
+      ? -6
+      : Math.sin(frame * 0.06) * 1.5;
+
+  const anchorDotFill = leaderColor === "#FFFFFF" ? "#111111" : "#FFFFFF";
 
   const renderLeaderLine = () => {
     if (!leaderTarget) return null;
@@ -161,7 +191,7 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
         <path
           d={`M ${x} ${y - 105 * scale} Q ${x + midX} ${y + midY}, ${leaderTarget.x} ${leaderTarget.y}`}
           fill="none"
-          stroke="#111111"
+          stroke={leaderColor}
           strokeWidth="4"
           strokeDasharray="6 12"
           strokeLinecap="round"
@@ -170,8 +200,8 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
           cx={x}
           cy={y - 105 * scale}
           r="7"
-          fill="#FFFFFF"
-          stroke="#111111"
+          fill={anchorDotFill}
+          stroke={leaderColor}
           strokeWidth="3.5"
         />
       </svg>
@@ -179,27 +209,210 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
   };
 
   if (variant === "pixel_cat") {
-    // True frame-accurate lip-sync using real 60fps audio amplitude envelope when available
-    let mouthState: "closed" | "half" | "wide" = "closed";
+    let mouthState: "closed" | "half" | "wide" | "smile" = "closed";
     if (hasRealAudioLevels) {
-      if (currentLevel >= 0.30) {
-        mouthState = "wide";
-      } else if (currentLevel >= 0.08) {
-        mouthState = "half";
-      } else {
-        mouthState = "closed";
-      }
+      if (currentLevel >= 0.3) mouthState = "wide";
+      else if (currentLevel >= 0.08) mouthState = "half";
+      else mouthState = pose === "happy" || pose === "excited" ? "smile" : "closed";
     } else {
       const mouthWave = isSpeaking ? Math.sin(frame * 0.7) : -1;
-      mouthState =
-        !isSpeaking && pose !== "shocked"
-          ? "closed"
-          : pose === "shocked" || mouthWave > 0.25
-          ? "wide"
-          : "half";
+      if (pose === "laughing" || pose === "shocked") mouthState = "wide";
+      else if (!isSpeaking) mouthState = pose === "happy" || pose === "excited" ? "smile" : "closed";
+      else mouthState = mouthWave > 0.25 ? "wide" : "half";
     }
 
+    // Default glasses behavior based on pose if glassesMode is not explicitly set
+    const resolvedGlasses: GlassesMode =
+      glassesMode ??
+      (pose === "shocked" || pose === "laughing" || pose === "excited" ? "toggle" : "on");
+
+    // Default paw behavior based on pose if pawAction is not explicitly set
+    const resolvedPaw: PawAction =
+      pawAction ??
+      (pose === "pointing" ? "point_up" : pose === "excited" || pose === "happy" ? "cheer" : "none");
+
     const px = 9; // 28 * 9 = 252px crisp pixel art
+
+    // Animate sunglasses lift/lower for "toggle" or "lowered"
+    const toggleSpring = spring({
+      frame: Math.max(0, frame - 14),
+      fps,
+      config: { damping: 12, stiffness: 150, mass: 0.8 },
+    });
+
+    let glassesOffsetY = 0;
+    let glassesOpacity = 1;
+    let glassesRotate = 0;
+    if (resolvedGlasses === "off") {
+      glassesOpacity = 0;
+    } else if (resolvedGlasses === "lowered") {
+      glassesOffsetY = px * 2.2;
+    } else if (resolvedGlasses === "toggle") {
+      // Smoothly lift sunglasses up & tilt off the face to reveal expressive eyes!
+      glassesOffsetY = interpolate(toggleSpring, [0, 1], [0, -px * 5.2]);
+      glassesRotate = interpolate(toggleSpring, [0, 1], [0, -14]);
+      glassesOpacity = interpolate(toggleSpring, [0.7, 1], [1, 0], { extrapolateLeft: "clamp" });
+    }
+
+    const isBlinking = frame % 85 < 4;
+    const pawSpring = spring({
+      frame: Math.max(0, frame - 6),
+      fps,
+      config: { damping: 11, stiffness: 180, mass: 0.7 },
+    });
+    const pawBob = Math.sin(frame * 0.28) * 5;
+
+    const renderPixelEyes = () => {
+      // Drawn at rows 10-12 behind sunglasses (visible when glasses off/lowered/toggle)
+      if (pose === "laughing" || pose === "happy") {
+        // Cute "^ ^" happy/laughing pixel eyes + rosy cheeks!
+        return (
+          <g>
+            {/* Left ^ */}
+            <rect x={7 * px} y={11 * px} width={px} height={px} fill="#111111" />
+            <rect x={8 * px} y={10 * px} width={px} height={px} fill="#111111" />
+            <rect x={9 * px} y={11 * px} width={px} height={px} fill="#111111" />
+            {/* Right ^ */}
+            <rect x={15 * px} y={11 * px} width={px} height={px} fill="#111111" />
+            <rect x={16 * px} y={10 * px} width={px} height={px} fill="#111111" />
+            <rect x={17 * px} y={11 * px} width={px} height={px} fill="#111111" />
+            {/* Pink blush */}
+            <rect x={6 * px} y={13 * px} width={2 * px} height={px} fill="#FDA4AF" />
+            <rect x={17 * px} y={13 * px} width={2 * px} height={px} fill="#FDA4AF" />
+          </g>
+        );
+      }
+
+      if (pose === "shocked") {
+        // Big wide O O shocked eyes
+        return (
+          <g>
+            <rect x={7 * px} y={9 * px} width={3 * px} height={3 * px} fill="#FFFFFF" />
+            <rect x={8 * px} y={10 * px} width={px} height={px} fill="#111111" />
+            <rect x={15 * px} y={9 * px} width={3 * px} height={3 * px} fill="#FFFFFF" />
+            <rect x={16 * px} y={10 * px} width={px} height={px} fill="#111111" />
+          </g>
+        );
+      }
+
+      if (pose === "excited") {
+        // Starry/sparkly enthusiastic eyes + blush
+        return (
+          <g>
+            <rect x={7 * px} y={10 * px} width={2 * px} height={2 * px} fill="#111111" />
+            <rect x={7 * px} y={10 * px} width={px} height={px} fill="#FDE047" />
+            <rect x={16 * px} y={10 * px} width={2 * px} height={2 * px} fill="#111111" />
+            <rect x={16 * px} y={10 * px} width={px} height={px} fill="#FDE047" />
+            <rect x={6 * px} y={13 * px} width={2 * px} height={px} fill="#FDA4AF" />
+            <rect x={17 * px} y={13 * px} width={2 * px} height={px} fill="#FDA4AF" />
+          </g>
+        );
+      }
+
+      if (pose === "sad") {
+        // Drooping sad eyes + cyan tear pixel
+        return (
+          <g>
+            <rect x={7 * px} y={11 * px} width={2 * px} height={px} fill="#111111" />
+            <rect x={16 * px} y={11 * px} width={2 * px} height={px} fill="#111111" />
+            <rect x={6 * px} y={12 * px} width={px} height={2 * px} fill="#38BDF8" />
+          </g>
+        );
+      }
+
+      // Default expressive blinking eyes
+      if (isBlinking) {
+        return (
+          <g>
+            <rect x={7 * px} y={11 * px} width={2 * px} height={px} fill="#111111" />
+            <rect x={16 * px} y={11 * px} width={2 * px} height={px} fill="#111111" />
+          </g>
+        );
+      }
+
+      return (
+        <g>
+          <rect x={7 * px} y={10 * px} width={2 * px} height={2 * px} fill="#111111" />
+          <rect x={7 * px} y={10 * px} width={px} height={px} fill="#FFFFFF" />
+          <rect x={16 * px} y={10 * px} width={2 * px} height={2 * px} fill="#111111" />
+          <rect x={16 * px} y={10 * px} width={px} height={px} fill="#FFFFFF" />
+        </g>
+      );
+    };
+
+    const renderEmotionSpark = () => {
+      if (pose === "excited" || pose === "happy") {
+        const sparkBlink = Math.floor(frame / 10) % 2 === 0 ? 1 : 0.4;
+        return (
+          <g opacity={sparkBlink}>
+            <rect x={22 * px} y={2 * px} width={px} height={3 * px} fill="#F59E0B" />
+            <rect x={21 * px} y={3 * px} width={3 * px} height={px} fill="#F59E0B" />
+            <rect x={1 * px} y={4 * px} width={px} height={3 * px} fill="#38BDF8" />
+            <rect x={0} y={5 * px} width={3 * px} height={px} fill="#38BDF8" />
+          </g>
+        );
+      }
+      if (pose === "shocked") {
+        return (
+          <g>
+            <rect x={23 * px} y={2 * px} width={px} height={3 * px} fill="#EF4444" />
+            <rect x={23 * px} y={6 * px} width={px} height={px} fill="#EF4444" />
+          </g>
+        );
+      }
+      if (pose === "laughing") {
+        return (
+          <g>
+            <rect x={22 * px} y={4 * px} width={px} height={px} fill="#38BDF8" />
+            <rect x={23 * px} y={5 * px} width={px} height={px} fill="#38BDF8" />
+            <rect x={2 * px} y={4 * px} width={px} height={px} fill="#38BDF8" />
+          </g>
+        );
+      }
+      return null;
+    };
+
+    const renderCatPaw = () => {
+      if (resolvedPaw === "none") return null;
+      const pawScale = interpolate(pawSpring, [0, 1], [0.4, 1]);
+
+      if (resolvedPaw === "point_up") {
+        // Cute pixel cat paw pointing upward toward the card/board!
+        return (
+          <g
+            transform={`translate(${-3 * px}, ${-2 * px + pawBob}) rotate(${interpolate(
+              pawSpring,
+              [0, 1],
+              [25, -18]
+            )} ${4 * px} ${16 * px}) scale(${pawScale})`}
+          >
+            {/* Paw outline & cream arm */}
+            <rect x={2 * px} y={4 * px} width={3 * px} height={11 * px} fill="#111111" />
+            <rect x={1 * px} y={5 * px} width={5 * px} height={4 * px} fill="#111111" />
+            <rect x={3 * px} y={5 * px} width={px} height={9 * px} fill="#FEFCE8" />
+            <rect x={2 * px} y={6 * px} width={3 * px} height={7 * px} fill="#FEFCE8" />
+            {/* Pink paw toe beans */}
+            <rect x={2 * px} y={6 * px} width={px} height={px} fill="#FB7185" />
+            <rect x={4 * px} y={6 * px} width={px} height={px} fill="#FB7185" />
+            <rect x={3 * px} y={8 * px} width={px} height={px} fill="#FB7185" />
+          </g>
+        );
+      }
+
+      // "cheer" — raised happy paws on both sides!
+      return (
+        <g transform={`translate(0, ${pawBob})`}>
+          {/* Left raised paw */}
+          <rect x={-1 * px} y={11 * px} width={4 * px} height={5 * px} fill="#111111" />
+          <rect x={0} y={12 * px} width={2 * px} height={3 * px} fill="#FEFCE8" />
+          <rect x={0} y={12 * px} width={px} height={px} fill="#FB7185" />
+          {/* Right raised paw */}
+          <rect x={24 * px} y={11 * px} width={4 * px} height={5 * px} fill="#111111" />
+          <rect x={25 * px} y={12 * px} width={2 * px} height={3 * px} fill="#FEFCE8" />
+          <rect x={26 * px} y={12 * px} width={px} height={px} fill="#FB7185" />
+        </g>
+      );
+    };
 
     return (
       <div style={{ position: "absolute", left: x, top: y, pointerEvents: "none" }}>
@@ -224,7 +437,8 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
               fill="rgba(0, 0, 0, 0.14)"
             />
             <g transform={`translate(0, ${floatY}) rotate(${headTilt} 126 140)`}>
-              {CAT_BASE_ROWS.map((row, ry) =>
+              {/* Cat Base Body */}
+              {CAT_BODY_ROWS.map((row, ry) =>
                 row.split("").map((cell, cx) => {
                   const color = CAT_PALETTE[cell];
                   if (!color) return null;
@@ -241,7 +455,35 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
                 })
               )}
 
-              {/* Pixel Mouth Overlay (Rows 15-18, Cols 10-15) */}
+              {/* Expressive Eyes underneath sunglasses */}
+              {renderPixelEyes()}
+
+              {/* Sunglasses layer (on / lowered / animated toggle off) */}
+              {glassesOpacity > 0.02 && (
+                <g
+                  opacity={glassesOpacity}
+                  transform={`translate(0, ${glassesOffsetY}) rotate(${glassesRotate} 126 100)`}
+                >
+                  {GLASSES_ROWS.map(({ y: ry, row }) =>
+                    row.split("").map((cell, cx) => {
+                      const color = CAT_PALETTE[cell];
+                      if (!color) return null;
+                      return (
+                        <rect
+                          key={`g-${ry}-${cx}`}
+                          x={cx * px}
+                          y={ry * px}
+                          width={px}
+                          height={px}
+                          fill={color}
+                        />
+                      );
+                    })
+                  )}
+                </g>
+              )}
+
+              {/* Pixel Mouth Overlay */}
               {mouthState === "closed" && (
                 <>
                   <rect x={10 * px} y={16 * px} width={px} height={px} fill="#111111" />
@@ -249,6 +491,14 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
                   <rect x={12 * px} y={15 * px} width={px} height={px} fill="#111111" />
                   <rect x={13 * px} y={16 * px} width={px} height={px} fill="#111111" />
                   <rect x={14 * px} y={16 * px} width={px} height={px} fill="#111111" />
+                </>
+              )}
+
+              {mouthState === "smile" && (
+                <>
+                  <rect x={10 * px} y={15 * px} width={px} height={px} fill="#111111" />
+                  <rect x={11 * px} y={16 * px} width={3 * px} height={px} fill="#111111" />
+                  <rect x={14 * px} y={15 * px} width={px} height={px} fill="#111111" />
                 </>
               )}
 
@@ -270,6 +520,10 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
                   <rect x={10 * px} y={18 * px} width={5 * px} height={px} fill="#111111" />
                 </>
               )}
+
+              {/* Emotion Sparks & Cat Paw */}
+              {renderEmotionSpark()}
+              {renderCatPaw()}
             </g>
           </svg>
         </div>
@@ -279,49 +533,17 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
 
   if (variant === "chibi_head") {
     return (
-      <div
-        style={{
-          position: "absolute",
-          left: x,
-          top: y,
-          pointerEvents: "none",
-        }}
-      >
+      <div style={{ position: "absolute", left: x, top: y, pointerEvents: "none" }}>
         {renderLeaderLine()}
-        <div
-          style={{
-            transform: `translate(-50%, -50%) scale(${flipX ? -scale : scale}, ${scale})`,
-          }}
-        >
+        <div style={{ transform: `translate(-50%, -50%) scale(${flipX ? -scale : scale}, ${scale})` }}>
           <svg width="240" height="240" viewBox="0 0 240 240" overflow="visible">
             <ellipse cx="120" cy="212" rx="68" ry="12" fill="rgba(0, 0, 0, 0.12)" />
             <g transform={`translate(0, ${floatY}) rotate(${headTilt} 120 120)`}>
-              <path
-                d="M 155 112 Q 214 118 206 140 Q 186 146 155 135 Z"
-                fill={capColor}
-                stroke="#111111"
-                strokeWidth="5"
-                strokeLinejoin="round"
-              />
+              <path d="M 155 112 Q 214 118 206 140 Q 186 146 155 135 Z" fill={capColor} stroke="#111111" strokeWidth="5" strokeLinejoin="round" />
               <circle cx="52" cy="126" r="14" fill={skinColor} stroke="#111111" strokeWidth="5" />
               <circle cx="182" cy="126" r="14" fill={skinColor} stroke="#111111" strokeWidth="5" />
-              <rect
-                x="56"
-                y="62"
-                width="124"
-                height="122"
-                rx="58"
-                fill={skinColor}
-                stroke="#111111"
-                strokeWidth="5"
-              />
-              <path
-                d="M 52 104 C 52 50, 184 50, 184 104 Q 150 88 118 88 Q 84 88 52 104 Z"
-                fill={capColor}
-                stroke="#111111"
-                strokeWidth="5"
-                strokeLinejoin="round"
-              />
+              <rect x="56" y="62" width="124" height="122" rx="58" fill={skinColor} stroke="#111111" strokeWidth="5" />
+              <path d="M 52 104 C 52 50, 184 50, 184 104 Q 150 88 118 88 Q 84 88 52 104 Z" fill={capColor} stroke="#111111" strokeWidth="5" strokeLinejoin="round" />
               <rect x="95" y="76" width="46" height="16" rx="8" fill="#111111" />
               <path d="M 78 106 Q 94 98 108 106" fill="none" stroke="#111111" strokeWidth="5.5" strokeLinecap="round" />
               <path d="M 128 106 Q 144 98 158 106" fill="none" stroke="#111111" strokeWidth="5.5" strokeLinecap="round" />
@@ -353,20 +575,16 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
   let rightArmAngle = isWalking ? -walkCycle * 22 : 12;
   if (pose === "pointing") rightArmAngle = interpolate(popSpring, [0, 1], [15, -100]);
   else if (pose === "talking") rightArmAngle = -35 + Math.sin(frame * 0.35) * 18;
-  else if (pose === "shocked" || pose === "happy") rightArmAngle = -135;
+  else if (pose === "shocked" || pose === "happy" || pose === "excited") rightArmAngle = -135;
   else if (pose === "thinking") rightArmAngle = -120;
 
   const leftArmAngle =
-    pose === "shocked" || pose === "happy" ? 135 : isWalking ? walkCycle * 22 : -12;
+    pose === "shocked" || pose === "happy" || pose === "excited" ? 135 : isWalking ? walkCycle * 22 : -12;
 
   return (
     <div style={{ position: "absolute", left: x, top: y, pointerEvents: "none" }}>
       {renderLeaderLine()}
-      <div
-        style={{
-          transform: `translate(-50%, -50%) scale(${flipX ? -scale : scale}, ${scale})`,
-        }}
-      >
+      <div style={{ transform: `translate(-50%, -50%) scale(${flipX ? -scale : scale}, ${scale})` }}>
         <svg width="280" height="400" viewBox="0 0 280 400" overflow="visible">
           <ellipse cx="140" cy="378" rx="56" ry="11" fill="rgba(0, 0, 0, 0.14)" />
           <g transform={`translate(0, ${floatY})`}>

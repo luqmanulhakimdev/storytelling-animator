@@ -37,16 +37,21 @@ export type PropType =
   | "gadgets"
   | "radio_wave"
   | "radar_dish"
+  | "before_after_chart"
   | "stat_card"
   | "custom_image";
 
 export type PropEntrance = "pop" | "slide_up" | "slide_left" | "drop";
+export type ImageFrameStyle = "polaroid" | "tape" | "sticker" | "circle";
 
 export interface AnimatedPropProps {
   type: PropType;
   x?: number;
   y?: number;
   scale?: number;
+  rotation?: number;
+  zIndex?: number;
+  frameStyle?: ImageFrameStyle;
   delayFrames?: number;
   entrance?: PropEntrance;
   color?: string;
@@ -58,6 +63,10 @@ export interface AnimatedPropProps {
   value?: number;
   suffix?: string;
   imageSrc?: string;
+  beforeLabel?: string;
+  afterLabel?: string;
+  beforeValue?: number;
+  afterValue?: number;
 }
 
 export const AnimatedProp: React.FC<AnimatedPropProps> = ({
@@ -65,6 +74,9 @@ export const AnimatedProp: React.FC<AnimatedPropProps> = ({
   x = 540,
   y = 650,
   scale = 1,
+  rotation = 0,
+  zIndex,
+  frameStyle = "polaroid",
   delayFrames = 0,
   entrance = "pop",
   color = "#38BDF8",
@@ -76,6 +88,10 @@ export const AnimatedProp: React.FC<AnimatedPropProps> = ({
   value = 100,
   suffix = "%",
   imageSrc,
+  beforeLabel = "Before",
+  afterLabel = "After",
+  beforeValue = 28,
+  afterValue = 98,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -106,8 +122,10 @@ export const AnimatedProp: React.FC<AnimatedPropProps> = ({
     translateY = interpolate(entranceSpring, [0, 1], [-140, 0]);
   }
 
-  const floatOffsetY = floatAnimation ? Math.sin(localFrame * 0.11) * 7 : 0;
-  const floatRotate = floatAnimation ? Math.sin(localFrame * 0.07) * 3 : 0;
+  const phase = ((x * 0.017 + y * 0.013) % (Math.PI * 2));
+  const floatOffsetY = floatAnimation ? Math.sin(localFrame * 0.10 + phase) * 7 : 0;
+  const floatRotate = floatAnimation ? Math.sin(localFrame * 0.065 + phase) * 2.5 : 0;
+  const totalRotate = rotation + floatRotate;
   const opacity = interpolate(localFrame, [0, 6], [0, 1], { extrapolateRight: "clamp" });
 
   // Internal animation helpers
@@ -117,10 +135,158 @@ export const AnimatedProp: React.FC<AnimatedPropProps> = ({
   const wave3 = ((localFrame + 30) % 45) / 45;
 
   const renderContent = () => {
-    if (type === "custom_image" && imageSrc) {
+    if (type === "before_after_chart") {
+      const barGrow = interpolate(localFrame, [6, 36], [0, 1], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      });
+      const bPct = Math.max(10, Math.min(100, beforeValue)) * barGrow;
+      const aPct = Math.max(10, Math.min(100, afterValue)) * barGrow;
       return (
         <div
           style={{
+            width: 310,
+            backgroundColor: "#FFFFFF",
+            border: "3px solid #111111",
+            borderRadius: 20,
+            padding: "16px 20px",
+            boxShadow: "0px 6px 0px #111111",
+            fontFamily: montserratFont,
+            color: "#111111",
+          }}
+        >
+          <div style={{ fontSize: 16, fontWeight: 900, marginBottom: 12, letterSpacing: "0.3px" }}>
+            {label !== "STAT" ? label : "PERFORMA"}
+          </div>
+          <div style={{ marginBottom: 10 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, fontWeight: 700, marginBottom: 4 }}>
+              <span>{beforeLabel}</span>
+              <span style={{ color: "#64748B" }}>{Math.round(beforeValue)}%</span>
+            </div>
+            <div style={{ height: 18, backgroundColor: "#E2E8F0", borderRadius: 8, overflow: "hidden" }}>
+              <div style={{ width: `${bPct}%`, height: "100%", backgroundColor: "#94A3B8", borderRadius: 8 }} />
+            </div>
+          </div>
+          <div>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, fontWeight: 900, marginBottom: 4 }}>
+              <span>{afterLabel}</span>
+              <span style={{ color: "#059669" }}>3.5× ⚡</span>
+            </div>
+            <div style={{ height: 18, backgroundColor: "#E2E8F0", borderRadius: 8, overflow: "hidden" }}>
+              <div style={{ width: `${aPct}%`, height: "100%", backgroundColor: "#10B981", borderRadius: 8 }} />
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    if (type === "custom_image" && imageSrc) {
+      const resolvedSrc = imageSrc.startsWith("http") ? imageSrc : staticFile(imageSrc);
+
+      if (frameStyle === "sticker") {
+        return (
+          <div
+            style={{
+              backgroundColor: "#FFFFFF",
+              border: "5px solid #FFFFFF",
+              borderRadius: 34,
+              padding: 12,
+              boxShadow: "0px 8px 22px rgba(0,0,0,0.28), 0px 0px 0px 3px #111111",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 6,
+            }}
+          >
+            <Img
+              src={resolvedSrc}
+              style={{
+                width: 155,
+                height: 155,
+                objectFit: "contain",
+                borderRadius: 22,
+              }}
+            />
+            {label && label !== "STAT" && (
+              <div
+                style={{
+                  backgroundColor: "#111111",
+                  color: "#FFFFFF",
+                  fontFamily: montserratFont,
+                  fontSize: 16,
+                  fontWeight: 900,
+                  padding: "3px 12px",
+                  borderRadius: 999,
+                  letterSpacing: "0.3px",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {label}
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      if (frameStyle === "circle") {
+        return (
+          <div
+            style={{
+              position: "relative",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+            }}
+          >
+            <div
+              style={{
+                width: 196,
+                height: 196,
+                borderRadius: "50%",
+                backgroundColor: "#FFFFFF",
+                border: "4px solid #111111",
+                padding: 6,
+                boxShadow: "0px 7px 0px #111111",
+                overflow: "hidden",
+              }}
+            >
+              <Img
+                src={resolvedSrc}
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  borderRadius: "50%",
+                }}
+              />
+            </div>
+            {label && label !== "STAT" && (
+              <div
+                style={{
+                  marginTop: -18,
+                  backgroundColor: "#FFFFFF",
+                  color: "#111111",
+                  border: "3px solid #111111",
+                  boxShadow: "0px 4px 0px #111111",
+                  fontFamily: montserratFont,
+                  fontSize: 18,
+                  fontWeight: 900,
+                  padding: "4px 14px",
+                  borderRadius: 999,
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {label}
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      return (
+        <div
+          style={{
+            position: "relative",
             backgroundColor: "#FFFFFF",
             border: "3px solid #111111",
             borderRadius: 20,
@@ -132,8 +298,24 @@ export const AnimatedProp: React.FC<AnimatedPropProps> = ({
             gap: 8,
           }}
         >
+          {frameStyle === "tape" && (
+            <div
+              style={{
+                position: "absolute",
+                top: -15,
+                left: "50%",
+                width: 78,
+                height: 26,
+                transform: "translateX(-50%) rotate(-3deg)",
+                backgroundColor: "rgba(253, 224, 71, 0.82)",
+                border: "2px solid rgba(17, 17, 17, 0.25)",
+                borderRadius: 4,
+                boxShadow: "0px 2px 4px rgba(0,0,0,0.12)",
+              }}
+            />
+          )}
           <Img
-            src={imageSrc.startsWith("http") ? imageSrc : staticFile(imageSrc)}
+            src={resolvedSrc}
             style={{
               width: 190,
               height: 190,
@@ -512,10 +694,11 @@ export const AnimatedProp: React.FC<AnimatedPropProps> = ({
           position: "absolute",
           left: x,
           top: y,
+          zIndex,
           opacity,
           transform: `translate(-50%, -50%) translate(${translateX}px, ${
             translateY + floatOffsetY
-          }px) scale(${currentScale}) rotate(${floatRotate}deg)`,
+          }px) scale(${currentScale}) rotate(${totalRotate}deg)`,
           pointerEvents: "none",
           filter: "drop-shadow(0px 10px 16px rgba(0, 0, 0, 0.18))",
         }}

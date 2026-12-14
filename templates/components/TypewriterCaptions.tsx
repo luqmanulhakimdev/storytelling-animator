@@ -224,23 +224,27 @@ export const TypewriterCaptions: React.FC<TypewriterCaptionsProps> = ({
           <div
             style={{
               position: "relative",
-              fontFamily: sansFont,
-              fontWeight: 800,
-              fontSize: 50,
-              lineHeight: 1.1,
-              color: "#FFFFFF",
-              backgroundColor: "#B91C1C",
-              border: "2.5px solid #EF4444",
-              padding: "10px 24px",
-              borderRadius: 4,
+              fontFamily: monoFont,
+              fontWeight: 700,
+              fontSize: 48,
+              lineHeight: 1.08,
+              color: isDark ? "#FFFFFF" : "#111111",
+              backgroundColor: "rgba(239, 68, 68, 0.42)",
+              border: "2.5px solid #DC2626",
+              padding: "6px 18px",
+              borderRadius: 2,
               transform: `scale(${scaleVal})`,
-              boxShadow: "0px 6px 18px rgba(0, 0, 0, 0.16)",
             }}
           >
-            <span style={{ position: "absolute", top: -5, left: -5, width: 8, height: 8, backgroundColor: "#FFFFFF", border: "2px solid #EF4444" }} />
-            <span style={{ position: "absolute", top: -5, right: -5, width: 8, height: 8, backgroundColor: "#FFFFFF", border: "2px solid #EF4444" }} />
-            <span style={{ position: "absolute", bottom: -5, left: -5, width: 8, height: 8, backgroundColor: "#FFFFFF", border: "2px solid #EF4444" }} />
-            <span style={{ position: "absolute", bottom: -5, right: -5, width: 8, height: 8, backgroundColor: "#FFFFFF", border: "2px solid #EF4444" }} />
+            {/* 4 corner handles + 4 midpoint handles (Figma style) */}
+            <span style={{ position: "absolute", top: -6, left: -6, width: 9, height: 9, backgroundColor: "#FFFFFF", border: "2px solid #DC2626" }} />
+            <span style={{ position: "absolute", top: -6, left: "50%", transform: "translateX(-50%)", width: 9, height: 9, backgroundColor: "#FFFFFF", border: "2px solid #DC2626" }} />
+            <span style={{ position: "absolute", top: -6, right: -6, width: 9, height: 9, backgroundColor: "#FFFFFF", border: "2px solid #DC2626" }} />
+            <span style={{ position: "absolute", top: "50%", left: -6, transform: "translateY(-50%)", width: 9, height: 9, backgroundColor: "#FFFFFF", border: "2px solid #DC2626" }} />
+            <span style={{ position: "absolute", top: "50%", right: -6, transform: "translateY(-50%)", width: 9, height: 9, backgroundColor: "#FFFFFF", border: "2px solid #DC2626" }} />
+            <span style={{ position: "absolute", bottom: -6, left: -6, width: 9, height: 9, backgroundColor: "#FFFFFF", border: "2px solid #DC2626" }} />
+            <span style={{ position: "absolute", bottom: -6, left: "50%", transform: "translateX(-50%)", width: 9, height: 9, backgroundColor: "#FFFFFF", border: "2px solid #DC2626" }} />
+            <span style={{ position: "absolute", bottom: -6, right: -6, width: 9, height: 9, backgroundColor: "#FFFFFF", border: "2px solid #DC2626" }} />
             {wordText}
           </div>
         );

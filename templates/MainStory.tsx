@@ -14,8 +14,8 @@ import {
 import { BackgroundEffect, ParallaxStage, StageTheme } from "./components/ParallaxStage";
 import { TypewriterCaptions, WordTiming } from "./components/TypewriterCaptions";
 import { DynamicCaptions } from "./components/DynamicCaptions";
-import { AnimatedProp, PropEntrance, PropType } from "./components/AnimatedProp";
-import { ShowcaseCard, ShowcaseCardType } from "./components/ShowcaseCard";
+import { AnimatedProp, ImageFrameStyle, PropEntrance, PropType } from "./components/AnimatedProp";
+import { HubNode, ShowcaseCard, ShowcaseCardType } from "./components/ShowcaseCard";
 import { TopBar } from "./components/TopBar";
 
 import defaultStoryboard from "../../project/storyboard.json";
@@ -53,6 +53,9 @@ export interface StoryboardScene {
     calloutRight?: string;
     value?: number;
     suffix?: string;
+    nodes?: HubNode[];
+    highlightIndex?: number;
+    accentWord?: string;
   }>;
   characters?: Array<{
     id: string;
@@ -73,6 +76,10 @@ export interface StoryboardScene {
     x?: number;
     y?: number;
     scale?: number;
+    rotation?: number;
+    zIndex?: number;
+    frameStyle?: ImageFrameStyle;
+    delayFrames?: number;
     entrance?: PropEntrance;
     playSfx?: boolean;
     sfxFile?: string;
@@ -80,6 +87,10 @@ export interface StoryboardScene {
     value?: number;
     suffix?: string;
     imageSrc?: string;
+    beforeLabel?: string;
+    afterLabel?: string;
+    beforeValue?: number;
+    afterValue?: number;
   }>;
 }
 
@@ -213,6 +224,9 @@ export const MainStory: React.FC<MainStoryProps> = ({
                           calloutRight={card.calloutRight}
                           value={card.value}
                           suffix={card.suffix}
+                          nodes={card.nodes}
+                          highlightIndex={card.highlightIndex}
+                          accentWord={card.accentWord}
                           accentColor={storyboard.palette.accent}
                         />
                       ))}
@@ -224,7 +238,10 @@ export const MainStory: React.FC<MainStoryProps> = ({
                           x={prop.x ?? 540}
                           y={prop.y ?? 620}
                           scale={prop.scale ?? 1}
-                          delayFrames={index * 16}
+                          rotation={prop.rotation ?? 0}
+                          zIndex={prop.zIndex}
+                          frameStyle={prop.frameStyle ?? "polaroid"}
+                          delayFrames={prop.delayFrames ?? index * 16}
                           entrance={prop.entrance ?? "pop"}
                           color={storyboard.palette.primary}
                           accentColor={storyboard.palette.accent}
@@ -234,6 +251,10 @@ export const MainStory: React.FC<MainStoryProps> = ({
                           value={prop.value}
                           suffix={prop.suffix}
                           imageSrc={prop.imageSrc}
+                          beforeLabel={prop.beforeLabel}
+                          afterLabel={prop.afterLabel}
+                          beforeValue={prop.beforeValue}
+                          afterValue={prop.afterValue}
                         />
                       ))}
                     </>

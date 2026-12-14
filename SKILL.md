@@ -96,6 +96,9 @@ Skill ini mengotomatiskan pembuatan video animasi storytelling vertikal (9:16) b
      - `doc_card`: kartu putih berborder (`headerText`, `title`, `subtitle`, `lines`, `calloutLeft`, `calloutRight`, `stepBadge`).
      - `checklist`: daftar item (`lines` diawali `[✓] ` atau `[X] ` untuk dicoret).
      - `stat_card`: angka statistik animasi hitung naik (`value`, `suffix`, `title`).
+     - `hub_diagram`: diagram pohon modern — kartu dokumen berlipat di atas (`title`, `subtitle`) dengan garis putus-putus + titik kuning animasi mengalir ke 2–4 tile ikon squircle di bawah (`nodes: [{ label, imageSrc, checked }]`).
+     - `phone_mockup`: mockup layar smartphone gelap dengan baris UI (`lines`), sorotan kotak seleksi Figma merah (`highlightIndex`), dan pil callout merah mengambang (`calloutRight`).
+     - `stopwatch_split`: layout editorial split — stopwatch animasi minimalis di kiri (`value` detik), tipografi tebal di kanan (`title`, `subtitle`, `accentWord` merah besar), dan pil kuning mengambang di bawah (`calloutLeft`).
    - **Maskot (`characters[]`):**
      - `variant`: `pixel_cat` (default dengan lip-sync 60fps), `chibi_head`, `chibi_full`.
      - `pose`: `idle`, `talking`, `happy` (senang), `laughing` (tertawa `^ ^`), `excited` (semangat/antusias + bintang), `shocked` (terkejut `O O`), `pointing` (menunjuk papan pakai kaki kucing), `sad`, `thinking`, `walking`.
@@ -104,11 +107,23 @@ Skill ini mengotomatiskan pembuatan video animasi storytelling vertikal (9:16) b
      - `leaderTarget`: `{ x, y }` (garis putus-putus otomatis putih pada latar `dark`/`sage`, hitam pada latar terang/pastel).
    - **Posisi Writing (`captionPosition`):** `"top"` (kiri-atas di bawah TopBar), `"middle"` (tengah rapi di antara kartu atas `y: 550` dan maskot bawah `y: 1490`), atau `"bottom"` (kiri-bawah di atas safe zone UI).
    - **Efek Background (`bgEffect`):** `"none"` (default) atau `"growth_bars"` (grafik bar raksasa + garis tren naik animasi di belakang papan, cocok untuk scene valuasi/pertumbuhan).
-   - **Foto Tokoh / Gambar (`props[].type: "custom_image"`):** Otomatis tampil dalam bingkai Polaroid berborder tebal (`imageSrc: "images/nama.jpg"`, `label: "Nama Tokoh"`).
-   - **Animasi Kontekstual (`props[].type`):** Opsional, gunakan **maksimal 1–2 prop saja** dan **hanya jika benar-benar sesuai konteks scene** (posisikan rapi di area kosong seperti pojok kanan-atas `x: 840, y: 390` atau kiri-bawah `x: 240, y: 1420` berseberangan dengan maskot, jangan berlebihan):
+   - **Foto Tokoh / Logo / Gambar (`props[].type: "custom_image"`):** Mendukung 4 gaya bingkai artistik lewat `frameStyle`:
+     - `"polaroid"` (default): kartu Polaroid putih berborder tebal (`imageSrc: "images/nama.jpg"`, `label: "Nama Tokoh"`).
+     - `"tape"`: kartu Polaroid dengan aksen **selotip washi kuning** di atasnya (nuansa scrapbook/notebook).
+     - `"sticker"`: potongan stiker bulat-tebal (*die-cut sticker*) dengan pil label hitam — sangat cocok untuk logo brand (Apple, Google, Nvidia, dll.).
+     - `"circle"`: bingkai lingkaran berborder tebal + pil nama di bawah — sangat estetik untuk foto tokoh/founder agar variatif.
+   - **Aturan Komposisi Artistik / Anti-Grid (WAJIB untuk Prop & Maskot):**
+     - **JANGAN pernah mensejajarkan prop/icon dan maskot dalam satu garis horizontal `y` yang rata atau grid kaku seperti tabel.**
+     - Buat komposisi **abstrak / kolase scrapbook** yang berjiwa seni menggunakan kombinasi:
+       1. **`rotation` (kemiringan organik):** miringkan tiap item antara `-14°` hingga `+14°` secara bergantian (misal `-11`, `+8`, `-6`, `+12`).
+       2. **Tinggi `y` tidak sejajar (*staggered elevation*):** variasikan `y` antar-item sejauh `60–180px` membentuk kurva lengkung (*floating arc / halo* mengelilingi maskot), tangga diagonal (*diagonal cascade*), atau kelompok bertumpuk sedikit (*overlapping corner* dengan `zIndex`).
+       3. **Hierarki ukuran (`scale`):** bedakan ukuran item utama (`0.85–0.98`) dengan item pendukung (`0.54–0.72`) agar ada kedalaman visual.
+       4. **Posisi maskot variatif antar-scene:** jangan selalu menaruh maskot di pojok kanan-bawah — selang-seling antara tengah-bawah (`x: 540, y: 1580`) dikelilingi orbit stiker kiri-kanan-atas, kiri-bawah (`x: 245, y: 1560`) dengan kolase diagonal di kanan, atau kanan-bawah (`x: 830, y: 1570`) dengan Polaroid bertumpuk miring di kiri.
+       5. **`delayFrames`:** atur kemunculan tiap prop tepat saat nama/objeknya disebut di narasi.
+   - **Animasi Kontekstual (`props[].type`):** Opsional, gunakan **hanya jika benar-benar sesuai konteks scene**:
      - Antariksa & Sinyal: `stars_moon`, `rocket`, `space_shuttle`, `satellite`, `radio_wave`, `radar_dish`, `airplane`
      - Teknologi & AI: `computer`, `cyberpunk_robot`, `gadgets` (MacBook + Tablet + HP), `brain`, `lightbulb`
-     - Bisnis & Umum: `chart_up`, `money`, `clock`, `target`, `shield`, `heart`, `warning_sign`, `question_mark`, `custom_image`
+     - Bisnis & Data: `before_after_chart` (grafik perbandingan *before/after*), `chart_up`, `money`, `clock`, `target`, `shield`, `heart`, `warning_sign`, `question_mark`, `custom_image`
    - **Transisi (`transition`):** `slide` (default pan horizontal), `wipe`, `fade`, `none`.
 
 ## Tahap 2: Voiceover, Word-Level Timestamp & Auto-Sync

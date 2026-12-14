@@ -187,8 +187,10 @@ Semua opsi di atas otomatis menghasilkan `project/audio/voiceover.mp3`, `project
    ```bash
    npx remotion render src/index.ts MainStory out/final_story.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p
    ```
-3. **WAJIB generate `out/thumbnail.png` (`1080×1920`)** pada setiap produksi video menggunakan `npx remotion still src/index.ts MainStory out/thumbnail.png --frame=55 --props=thumbnail_props.json` dengan desain cover yang *click-worthy*:
-   - Tema kontras (`dark` + `bgEffect: "growth_bars"` atau tema senada dengan cerita).
-   - Kartu judul singkat & *punchy* (`doc_card` dengan `calloutLeft` & `calloutRight` kontras).
-   - Kolase abstrak 2 visual utama (foto tokoh / peta / produk dengan `frameStyle: "circle"` / `"tape"`) + 2–4 stiker pendukung (`frameStyle: "sticker"`) yang melayang mengorbit maskot `pixel_cat` ceria di tengah-bawah (`captions: []`).
+3. **WAJIB generate `out/thumbnail.png` (`1080×1920`)** pada setiap produksi video menggunakan `npx remotion still src/index.ts MainStory out/thumbnail.png --frame=55 --props=thumbnail_props.json` dengan desain cover yang *click-worthy* dan **TIDAK boleh monoton/sama antar-video**. Rotasi antara **4 arketipe layout thumbnail** serta variasikan warna latar (`pastel_sand`, `sage`, `dark`, `pastel_blue`, `pastel_peach`, `pastel_lavender`):
+   - **Arketipe A — Editorial Hub Top (`pastel_sand` / `pastel_blue`):** `hub_diagram` di bagian atas (`y: 595`) + `doc_card` judul di tengah (`y: 1165`) + maskot di kiri-bawah (`x: 215`) dengan 2 foto kolase miring (`tape` + `circle`) di kanan-bawah.
+   - **Arketipe B — Dark Growth Halo (`dark` + `bgEffect: "growth_bars"`):** `doc_card` judul di atas (`y: 540`) + 2 visual utama miring di tengah + maskot di tengah-bawah dikelilingi orbit 4 stiker (`frameStyle: "sticker"`).
+   - **Arketipe C — Sage Stat & Diagonal Collage (`sage` / `pastel_mint`):** `stat_card` angka raksasa di atas + kolase diagonal foto/produk di kiri-tengah + maskot di kanan-bawah (`x: 840`) + `before_after_chart` miring.
+   - **Arketipe D — Phone/Stopwatch Editorial (`paper_grid` / `pastel_peach`):** `phone_mockup` atau `stopwatch_split` sebagai *hero* utama di tengah + badge hook di atas + maskot di pojok bawah berseberangan.
+   - Selalu set `captions: []` pada `thumbnail_props.json` dan pastikan posisi gambar/maskot berbeda dari video sebelumnya.
 4. Laporkan lokasi file `out/final_story.mp4`, `out/thumbnail.png`, durasi total, dan ringkasan scene ke user.

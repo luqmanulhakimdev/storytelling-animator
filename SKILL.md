@@ -124,7 +124,15 @@ Skill ini mengotomatiskan pembuatan video animasi storytelling vertikal (9:16) b
      - Antariksa & Sinyal: `stars_moon`, `rocket`, `space_shuttle`, `satellite`, `radio_wave`, `radar_dish`, `airplane`
      - Teknologi & AI: `computer`, `cyberpunk_robot`, `gadgets` (MacBook + Tablet + HP), `brain`, `lightbulb`
      - Bisnis & Data: `before_after_chart` (grafik perbandingan *before/after*), `chart_up`, `money`, `clock`, `target`, `shield`, `heart`, `warning_sign`, `question_mark`, `custom_image`
-   - **Transisi (`transition`):** `slide` (default pan horizontal), `wipe`, `fade`, `none`.
+   - **Transisi (`transition`):** Variasikan antar-scene agar ritme video terasa hidup dan sinematik (jangan pakai `slide` terus-terusan!):
+     - `glitch`: RGB chromatic split + jitter + scanline digital (cocok untuk twist, krisis, atau topik tech/AI/chip).
+     - `overlapping`: scene baru meluncur & membesar menimpa scene lama yang sedikit mengecil & meredup (modern editorial feel).
+     - `flicker`: kedipan shutter/strobe cepat penuh energi (cocok untuk momen dramatis atau pengungkapan fakta mengejutkan).
+     - `blurry`: *cross-blur* sinematik yang halus dari buram ke tajam (cocok untuk perpindahan era/waktu atau penutup reflektif).
+     - `zoom_punch`: *crash zoom / whip zoom* viral — scene lama menembak maju cepat (*zoom in + blur*) lalu scene baru masuk dengan momentum elastis (sangat populer untuk hook, reveal angka besar, dan punchline).
+     - `paper_rip`: efek robekan kertas (*torn-paper edge wipe*) bergerigi putih menyapu layar — sangat estetik dan viral untuk video bergaya *notebook / scrapbook motion-graphics*.
+     - `fade`: transisi *crossfade* lembut klasik.
+     - `slide`, `wipe`, `none`: pan horizontal klasik, sapuan, atau *hard cut*.
 
 ## Tahap 2: Voiceover, Word-Level Timestamp & Auto-Sync
 

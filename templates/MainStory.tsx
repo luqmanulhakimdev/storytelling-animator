@@ -5,6 +5,14 @@ import { fade } from "@remotion/transitions/fade";
 import { slide } from "@remotion/transitions/slide";
 import { wipe } from "@remotion/transitions/wipe";
 import {
+  blurry,
+  flicker,
+  glitch,
+  overlapping,
+  paperRip,
+  zoomPunch,
+} from "./components/CustomTransitions";
+import {
   CharacterPose,
   CharacterRig,
   GlassesMode,
@@ -31,7 +39,17 @@ export interface StoryboardScene {
   theme?: StageTheme;
   bgEffect?: BackgroundEffect;
   captionPosition?: "top" | "middle" | "bottom";
-  transition?: "fade" | "slide" | "wipe" | "none";
+  transition?:
+    | "fade"
+    | "slide"
+    | "wipe"
+    | "glitch"
+    | "overlapping"
+    | "flicker"
+    | "blurry"
+    | "zoom_punch"
+    | "paper_rip"
+    | "none";
   camera?: {
     zoomStart?: number;
     zoomEnd?: number;
@@ -125,6 +143,18 @@ export interface MainStoryProps {
 
 const getPresentation = (type?: string): TransitionPresentation<Record<string, unknown>> => {
   switch (type) {
+    case "glitch":
+      return glitch() as unknown as TransitionPresentation<Record<string, unknown>>;
+    case "overlapping":
+      return overlapping() as unknown as TransitionPresentation<Record<string, unknown>>;
+    case "flicker":
+      return flicker() as unknown as TransitionPresentation<Record<string, unknown>>;
+    case "blurry":
+      return blurry() as unknown as TransitionPresentation<Record<string, unknown>>;
+    case "zoom_punch":
+      return zoomPunch() as unknown as TransitionPresentation<Record<string, unknown>>;
+    case "paper_rip":
+      return paperRip() as unknown as TransitionPresentation<Record<string, unknown>>;
     case "wipe":
       return wipe({ direction: "from-left" }) as unknown as TransitionPresentation<Record<string, unknown>>;
     case "fade":

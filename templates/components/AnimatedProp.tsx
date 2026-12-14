@@ -119,10 +119,43 @@ export const AnimatedProp: React.FC<AnimatedPropProps> = ({
   const renderContent = () => {
     if (type === "custom_image" && imageSrc) {
       return (
-        <Img
-          src={imageSrc.startsWith("http") ? imageSrc : staticFile(imageSrc)}
-          style={{ width: 220, height: 220, objectFit: "contain" }}
-        />
+        <div
+          style={{
+            backgroundColor: "#FFFFFF",
+            border: "3px solid #111111",
+            borderRadius: 20,
+            padding: 10,
+            boxShadow: "0px 6px 0px #111111",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 8,
+          }}
+        >
+          <Img
+            src={imageSrc.startsWith("http") ? imageSrc : staticFile(imageSrc)}
+            style={{
+              width: 190,
+              height: 190,
+              objectFit: "cover",
+              borderRadius: 12,
+              border: "2px solid #E5E7EB",
+            }}
+          />
+          {label && label !== "STAT" && (
+            <div
+              style={{
+                fontFamily: montserratFont,
+                fontSize: 20,
+                fontWeight: 900,
+                color: "#111111",
+                paddingBottom: 2,
+              }}
+            >
+              {label}
+            </div>
+          )}
+        </div>
       );
     }
 

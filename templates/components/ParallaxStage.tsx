@@ -22,8 +22,11 @@ export interface CameraConfig {
   shake?: number;
 }
 
+export type BackgroundEffect = "none" | "growth_bars";
+
 export interface ParallaxStageProps {
   theme?: StageTheme;
+  bgEffect?: BackgroundEffect;
   backgroundColor?: string;
   camera?: CameraConfig;
   backgroundLayer?: React.ReactNode;
@@ -48,6 +51,7 @@ const THEME_DEFAULTS: Record<
 
 export const ParallaxStage: React.FC<ParallaxStageProps> = ({
   theme = "paper_dot",
+  bgEffect = "none",
   backgroundColor,
   camera = {},
   backgroundLayer,
@@ -134,6 +138,56 @@ export const ParallaxStage: React.FC<ParallaxStageProps> = ({
           </defs>
           <rect width="100%" height="100%" fill={`url(#${patternId})`} />
         </svg>
+        {bgEffect === "growth_bars" && (
+          <svg
+            width="1080"
+            height="1920"
+            viewBox="0 0 1080 1920"
+            style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+          >
+            {[
+              { x: 60, h: 240, delay: 0, color: "#CBD5E1" },
+              { x: 205, h: 360, delay: 4, color: "#94A3B8" },
+              { x: 350, h: 520, delay: 8, color: "#64748B" },
+              { x: 495, h: 720, delay: 12, color: "#4E6351" },
+              { x: 640, h: 980, delay: 16, color: "#10B981" },
+              { x: 785, h: 1280, delay: 20, color: "#059669" },
+              { x: 930, h: 1520, delay: 24, color: "#047857" },
+            ].map((bar, idx) => {
+              const grow = interpolate(frame, [bar.delay, bar.delay + 34], [0, 1], {
+                extrapolateLeft: "clamp",
+                extrapolateRight: "clamp",
+                easing: Easing.out(Easing.cubic),
+              });
+              const curH = bar.h * grow;
+              return (
+                <rect
+                  key={idx}
+                  x={bar.x}
+                  y={1920 - curH}
+                  width={108}
+                  height={curH}
+                  rx={16}
+                  fill={bar.color}
+                  opacity={0.26}
+                />
+              );
+            })}
+            <path
+              d="M 110 1560 L 390 1320 L 680 940 L 960 360"
+              fill="none"
+              stroke="#10B981"
+              strokeWidth="14"
+              strokeLinecap="round"
+              strokeDasharray="1600"
+              strokeDashoffset={interpolate(frame, [8, 48], [1600, 0], {
+                extrapolateLeft: "clamp",
+                extrapolateRight: "clamp",
+              })}
+              opacity={0.45}
+            />
+          </svg>
+        )}
         {backgroundLayer}
       </AbsoluteFill>
 

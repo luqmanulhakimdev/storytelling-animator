@@ -23,7 +23,7 @@ export interface SceneThemeWindow {
   startMs: number;
   endMs: number;
   dark: boolean;
-  captionPosition?: "top" | "bottom";
+  captionPosition?: "top" | "middle" | "bottom";
 }
 
 export type EmphasisVariant =
@@ -295,13 +295,16 @@ export const TypewriterCaptions: React.FC<TypewriterCaptionsProps> = ({
     }
   };
 
+  const isMiddle = activePosition === "middle";
+  const isBottom = activePosition === "bottom";
+
   return (
     <AbsoluteFill
       style={{
-        justifyContent: activePosition === "bottom" ? "flex-end" : "flex-start",
-        alignItems: "flex-start",
-        paddingTop: activePosition === "bottom" ? 0 : topOffset,
-        paddingBottom: activePosition === "bottom" ? 210 : 0,
+        justifyContent: isBottom ? "flex-end" : "flex-start",
+        alignItems: isMiddle ? "center" : "flex-start",
+        paddingTop: isBottom ? 0 : isMiddle ? 960 : topOffset,
+        paddingBottom: isBottom ? 210 : 0,
         paddingLeft: 80,
         paddingRight: 80,
         pointerEvents: "none",
@@ -311,7 +314,8 @@ export const TypewriterCaptions: React.FC<TypewriterCaptionsProps> = ({
         style={{
           display: "flex",
           flexDirection: "column",
-          alignItems: "flex-start",
+          alignItems: isMiddle ? "center" : "flex-start",
+          textAlign: isMiddle ? "center" : "left",
           gap: 14,
           maxWidth: 920,
         }}

@@ -11,7 +11,7 @@ import {
   MascotVariant,
   PawAction,
 } from "./components/CharacterRig";
-import { ParallaxStage, StageTheme } from "./components/ParallaxStage";
+import { BackgroundEffect, ParallaxStage, StageTheme } from "./components/ParallaxStage";
 import { TypewriterCaptions, WordTiming } from "./components/TypewriterCaptions";
 import { DynamicCaptions } from "./components/DynamicCaptions";
 import { AnimatedProp, PropEntrance, PropType } from "./components/AnimatedProp";
@@ -29,7 +29,8 @@ export interface StoryboardScene {
   narration: string;
   duration_sec: number;
   theme?: StageTheme;
-  captionPosition?: "top" | "bottom";
+  bgEffect?: BackgroundEffect;
+  captionPosition?: "top" | "middle" | "bottom";
   transition?: "fade" | "slide" | "wipe" | "none";
   camera?: {
     zoomStart?: number;
@@ -136,7 +137,12 @@ export const MainStory: React.FC<MainStoryProps> = ({
   let accumulatedFrames = 0;
 
   const sceneThemes = scenes.reduce<
-    Array<{ startMs: number; endMs: number; dark: boolean; captionPosition: "top" | "bottom" }>
+    Array<{
+      startMs: number;
+      endMs: number;
+      dark: boolean;
+      captionPosition: "top" | "middle" | "bottom";
+    }>
   >((acc, scene) => {
     const startMs = acc.length > 0 ? acc[acc.length - 1].endMs : 0;
     const endMs = startMs + scene.duration_sec * 1000;
@@ -180,6 +186,7 @@ export const MainStory: React.FC<MainStoryProps> = ({
               <TransitionSeries.Sequence durationInFrames={sequenceFrames}>
                 <ParallaxStage
                   theme={sceneTheme}
+                  bgEffect={scene.bgEffect ?? "none"}
                   camera={{
                     zoomStart: scene.camera?.zoomStart ?? 1.0,
                     zoomEnd: scene.camera?.zoomEnd ?? 1.05,

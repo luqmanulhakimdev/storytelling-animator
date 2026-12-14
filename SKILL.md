@@ -102,7 +102,9 @@ Skill ini mengotomatiskan pembuatan video animasi storytelling vertikal (9:16) b
      - `glassesMode` (khusus `pixel_cat`): `on` (pakai kacamata), `off` (lepas kacamata tampilkan mata ekspresif), `lowered` (kacamata melorot ke hidung), `toggle` (animasi melepas kacamata di tengah scene).
      - `pawAction` (khusus `pixel_cat`): `none`, `point_up` (kaki kucing menunjuk papan), `cheer` (dua kaki kucing terangkat gembira).
      - `leaderTarget`: `{ x, y }` (garis putus-putus otomatis putih pada latar `dark`/`sage`, hitam pada latar terang/pastel).
-   - **Posisi Writing (`captionPosition`):** `"top"` (kiri-atas di bawah TopBar) atau `"bottom"` (kiri-bawah di atas safe zone UI). Variasikan antar scene—misal saat `captionPosition: "bottom"`, taruh `ShowcaseCard` agak ke atas (`y: 660`) dan maskot di samping-tengah (`y: 1180`) agar ruang terasa dinamis.
+   - **Posisi Writing (`captionPosition`):** `"top"` (kiri-atas di bawah TopBar), `"middle"` (tengah rapi di antara kartu atas `y: 550` dan maskot bawah `y: 1490`), atau `"bottom"` (kiri-bawah di atas safe zone UI).
+   - **Efek Background (`bgEffect`):** `"none"` (default) atau `"growth_bars"` (grafik bar raksasa + garis tren naik animasi di belakang papan, cocok untuk scene valuasi/pertumbuhan).
+   - **Foto Tokoh / Gambar (`props[].type: "custom_image"`):** Otomatis tampil dalam bingkai Polaroid berborder tebal (`imageSrc: "images/nama.jpg"`, `label: "Nama Tokoh"`).
    - **Animasi Kontekstual (`props[].type`):** Opsional, gunakan **maksimal 1–2 prop saja** dan **hanya jika benar-benar sesuai konteks scene** (posisikan rapi di area kosong seperti pojok kanan-atas `x: 840, y: 390` atau kiri-bawah `x: 240, y: 1420` berseberangan dengan maskot, jangan berlebihan):
      - Antariksa & Sinyal: `stars_moon`, `rocket`, `space_shuttle`, `satellite`, `radio_wave`, `radar_dish`, `airplane`
      - Teknologi & AI: `computer`, `cyberpunk_robot`, `gadgets` (MacBook + Tablet + HP), `brain`, `lightbulb`

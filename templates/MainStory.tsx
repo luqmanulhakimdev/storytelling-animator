@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Audio, staticFile, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, Sequence, staticFile, useVideoConfig } from "remotion";
 import { TransitionPresentation, TransitionSeries, springTiming } from "@remotion/transitions";
 import { fade } from "@remotion/transitions/fade";
 import { slide } from "@remotion/transitions/slide";
@@ -23,7 +23,7 @@ import { BackgroundEffect, ParallaxStage, StageTheme } from "./components/Parall
 import { TypewriterCaptions, WordTiming } from "./components/TypewriterCaptions";
 import { DynamicCaptions } from "./components/DynamicCaptions";
 import { AnimatedProp, ImageFrameStyle, PropEntrance, PropType } from "./components/AnimatedProp";
-import { HubNode, ShowcaseCard, ShowcaseCardType } from "./components/ShowcaseCard";
+import { HubNode, ShowcaseCard, ShowcaseCardType, SliderDeckItem } from "./components/ShowcaseCard";
 import { TopBar } from "./components/TopBar";
 
 import defaultStoryboard from "../../project/storyboard.json";
@@ -72,6 +72,7 @@ export interface StoryboardScene {
     value?: number;
     suffix?: string;
     nodes?: HubNode[];
+    slides?: SliderDeckItem[];
     highlightIndex?: number;
     accentWord?: string;
   }>;
@@ -115,6 +116,7 @@ export interface StoryboardScene {
 export interface StoryboardData {
   title: string;
   handle?: string;
+  hideTopBar?: boolean;
   theme?: StageTheme;
   captionStyle?: "typewriter" | "bottom";
   mascotVariant?: MascotVariant;
@@ -162,6 +164,25 @@ const getPresentation = (type?: string): TransitionPresentation<Record<string, u
     case "slide":
     default:
       return slide({ direction: "from-right" }) as unknown as TransitionPresentation<Record<string, unknown>>;
+  }
+};
+
+const getTransitionSfx = (prevTransition?: string): string | null => {
+  switch (prevTransition) {
+    case "paper_rip":
+      return "sfx/paper_rip.mp3";
+    case "glitch":
+    case "flicker":
+      return "sfx/glitch.mp3";
+    case "zoom_punch":
+      return "sfx/zoom_swoosh.mp3";
+    case "slide":
+    case "overlapping":
+    case "wipe":
+    case "blurry":
+      return "sfx/whoosh.mp3";
+    default:
+      return null;
   }
 };
 
@@ -222,6 +243,8 @@ export const MainStory: React.FC<MainStoryProps> = ({
           accumulatedMs += scene.duration_sec * 1000;
           accumulatedFrames += exactSceneFrames;
 
+          const prevTransitionSfx = idx > 0 ? getTransitionSfx(scenes[idx - 1]?.transition ?? "slide") : null;
+
           return (
             <React.Fragment key={scene.id}>
               <TransitionSeries.Sequence durationInFrames={sequenceFrames}>
@@ -235,6 +258,13 @@ export const MainStory: React.FC<MainStoryProps> = ({
                     panYEnd: scene.camera?.panY ?? 0,
                     shake: scene.camera?.shake ?? 0,
                   }}
+                  backgroundLayer={
+                    prevTransitionSfx ? (
+                      <Sequence from={0} durationInFrames={24}>
+                        <Audio src={staticFile(prevTransitionSfx)} volume={0.38} />
+                      </Sequence>
+                    ) : null
+                  }
                   midgroundLayer={
                     <>
                       {scene.cards?.map((card, index) => (
@@ -255,6 +285,7 @@ export const MainStory: React.FC<MainStoryProps> = ({
                           value={card.value}
                           suffix={card.suffix}
                           nodes={card.nodes}
+                          slides={card.slides}
                           highlightIndex={card.highlightIndex}
                           accentWord={card.accentWord}
                           accentColor={storyboard.palette.accent}
@@ -332,7 +363,9 @@ export const MainStory: React.FC<MainStoryProps> = ({
         })}
       </TransitionSeries>
 
-      <TopBar title={storyboard.title} handle={storyboard.handle ?? "@TheEngineer"} dark={isDarkGlobal} />
+      {!storyboard.hideTopBar && (
+        <TopBar title={storyboard.title} handle={storyboard.handle ?? "@TheEngineer"} dark={isDarkGlobal} />
+      )}
 
       {storyboard.captionStyle === "bottom" ? (
         <DynamicCaptions

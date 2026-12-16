@@ -38,6 +38,9 @@ export type PropType =
   | "radio_wave"
   | "radar_dish"
   | "before_after_chart"
+  | "radial_gauge"
+  | "sparkline_card"
+  | "donut_metric_card"
   | "stat_card"
   | "custom_image";
 
@@ -135,6 +138,249 @@ export const AnimatedProp: React.FC<AnimatedPropProps> = ({
   const wave3 = ((localFrame + 30) % 45) / 45;
 
   const renderContent = () => {
+    if (type === "radial_gauge") {
+      // Speedometer / Semi-circular Arc Gauge Performance Card
+      const sweep = interpolate(localFrame, [6, 36], [0, Math.min(1, afterValue / 100)], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      });
+      const r = 74;
+      const semiLen = Math.PI * r;
+      const mult = beforeValue > 0 ? (afterValue / beforeValue).toFixed(1) : "3.5";
+      return (
+        <div
+          style={{
+            width: 340,
+            backgroundColor: "#FFFFFF",
+            border: "3px solid #111111",
+            borderRadius: 22,
+            padding: "16px 20px 14px",
+            boxShadow: "0px 7px 0px #111111",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 6,
+          }}
+        >
+          <div
+            style={{
+              width: "100%",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
+          >
+            <span style={{ fontFamily: montserratFont, fontSize: 16, fontWeight: 900, color: "#111111" }}>
+              {label || "SPEED GAUGE"}
+            </span>
+            <span
+              style={{
+                fontFamily: montserratFont,
+                fontSize: 13,
+                fontWeight: 900,
+                backgroundColor: "#DCFCE7",
+                color: "#047857",
+                padding: "3px 9px",
+                borderRadius: 999,
+              }}
+            >
+              PEAK ⚡
+            </span>
+          </div>
+          <svg width="210" height="122" viewBox="0 0 210 122">
+            <defs>
+              <linearGradient id="rg-grad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#F59E0B" />
+                <stop offset="50%" stopColor="#10B981" />
+                <stop offset="100%" stopColor="#0EA5E9" />
+              </linearGradient>
+            </defs>
+            {/* Background semi-circle track */}
+            <path
+              d="M 31 106 A 74 74 0 0 1 179 106"
+              fill="none"
+              stroke="#E2E8F0"
+              strokeWidth="18"
+              strokeLinecap="round"
+            />
+            {/* Animated colored arc */}
+            <path
+              d="M 31 106 A 74 74 0 0 1 179 106"
+              fill="none"
+              stroke="url(#rg-grad)"
+              strokeWidth="18"
+              strokeLinecap="round"
+              strokeDasharray={`${semiLen * sweep} ${semiLen}`}
+            />
+            <text
+              x="105"
+              y="92"
+              textAnchor="middle"
+              fontFamily={montserratFont}
+              fontSize="30"
+              fontWeight="900"
+              fill="#0F172A"
+            >
+              {mult}x⚡
+            </text>
+            <text
+              x="105"
+              y="114"
+              textAnchor="middle"
+              fontFamily={montserratFont}
+              fontSize="13"
+              fontWeight="700"
+              fill="#64748B"
+            >
+              {afterLabel}
+            </text>
+          </svg>
+          <div style={{ width: "100%", display: "flex", justifyContent: "space-between", fontSize: 13, fontWeight: 700, color: "#475569", fontFamily: montserratFont }}>
+            <span>{beforeLabel}: {beforeValue}%</span>
+            <span style={{ color: "#059669" }}>{afterLabel}: {afterValue}%</span>
+          </div>
+        </div>
+      );
+    }
+
+    if (type === "sparkline_card") {
+      // Mini Rising Area/Spline Trend Performance Card
+      const drawProg = interpolate(localFrame, [4, 34], [0, 1], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      });
+      const deltaPct = beforeValue > 0 ? Math.round(((afterValue - beforeValue) / beforeValue) * 100) : 250;
+      return (
+        <div
+          style={{
+            width: 350,
+            backgroundColor: "#FFFFFF",
+            border: "3px solid #111111",
+            borderRadius: 22,
+            padding: "16px 20px",
+            boxShadow: "0px 7px 0px #111111",
+            display: "flex",
+            flexDirection: "column",
+            gap: 8,
+          }}
+        >
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <span style={{ fontFamily: montserratFont, fontSize: 16, fontWeight: 900, color: "#111111" }}>
+              {label || "GROWTH TREND"}
+            </span>
+            <span
+              style={{
+                fontFamily: montserratFont,
+                fontSize: 14,
+                fontWeight: 900,
+                backgroundColor: "#DBEAFE",
+                color: "#0369A1",
+                padding: "3px 10px",
+                borderRadius: 999,
+              }}
+            >
+              +{deltaPct}% ▲
+            </span>
+          </div>
+          <svg width="306" height="96" viewBox="0 0 306 96">
+            <defs>
+              <linearGradient id="sp-area" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#0EA5E9" stopOpacity="0.34" />
+                <stop offset="100%" stopColor="#0EA5E9" stopOpacity="0.02" />
+              </linearGradient>
+            </defs>
+            <line x1="0" y1="24" x2="306" y2="24" stroke="#E2E8F0" strokeWidth="1.5" strokeDasharray="4 5" />
+            <line x1="0" y1="60" x2="306" y2="60" stroke="#E2E8F0" strokeWidth="1.5" strokeDasharray="4 5" />
+            <path
+              d="M 8 82 C 62 78, 92 66, 140 54 C 188 42, 224 30, 294 12 L 294 92 L 8 92 Z"
+              fill="url(#sp-area)"
+              opacity={drawProg}
+            />
+            <path
+              d="M 8 82 C 62 78, 92 66, 140 54 C 188 42, 224 30, 294 12"
+              fill="none"
+              stroke="#0284C7"
+              strokeWidth="5"
+              strokeLinecap="round"
+              strokeDasharray="360"
+              strokeDashoffset={360 * (1 - drawProg)}
+            />
+            <circle cx="294" cy="12" r={10 * drawProg} fill="#0EA5E9" opacity={0.28} />
+            <circle cx="294" cy="12" r={5.5 * drawProg} fill="#FFFFFF" stroke="#0284C7" strokeWidth="3" />
+          </svg>
+          <div style={{ display: "flex", justifyContent: "space-between", fontFamily: montserratFont, fontSize: 13, fontWeight: 700, color: "#64748B" }}>
+            <span>{beforeLabel}</span>
+            <span style={{ color: "#0284C7", fontWeight: 900 }}>{afterLabel}</span>
+          </div>
+        </div>
+      );
+    }
+
+    if (type === "donut_metric_card") {
+      // Compact Donut Ring Progress + Stacked Metric Breakdown Card
+      const prog = interpolate(localFrame, [4, 34], [0, Math.min(1, afterValue / 100)], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      });
+      const r = 42;
+      const C = 2 * Math.PI * r;
+      const shownPct = Math.round(afterValue * interpolate(localFrame, [4, 34], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }));
+      return (
+        <div
+          style={{
+            width: 360,
+            backgroundColor: "#FFFFFF",
+            border: "3px solid #111111",
+            borderRadius: 22,
+            padding: "16px 20px",
+            boxShadow: "0px 7px 0px #111111",
+            display: "flex",
+            alignItems: "center",
+            gap: 18,
+          }}
+        >
+          <svg width="108" height="108" viewBox="0 0 108 108" style={{ flexShrink: 0 }}>
+            <circle cx="54" cy="54" r={r} fill="none" stroke="#E2E8F0" strokeWidth="14" />
+            <circle
+              cx="54"
+              cy="54"
+              r={r}
+              fill="none"
+              stroke="#8B5CF6"
+              strokeWidth="14"
+              strokeLinecap="round"
+              strokeDasharray={`${C * prog} ${C}`}
+              transform="rotate(-90 54 54)"
+            />
+            <text
+              x="54"
+              y="60"
+              textAnchor="middle"
+              fontFamily={montserratFont}
+              fontSize="22"
+              fontWeight="900"
+              fill="#0F172A"
+            >
+              {shownPct}%
+            </text>
+          </svg>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8, flex: 1 }}>
+            <div style={{ fontFamily: montserratFont, fontSize: 16, fontWeight: 900, color: "#111111" }}>
+              {label || "EFISIENSI CHIP"}
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, fontFamily: montserratFont, fontSize: 14, fontWeight: 700, color: "#64748B" }}>
+              <span style={{ width: 10, height: 10, borderRadius: "50%", backgroundColor: "#CBD5E1" }} />
+              <span>{beforeLabel}: {beforeValue}%</span>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, fontFamily: montserratFont, fontSize: 15, fontWeight: 900, color: "#6D28D9" }}>
+              <span style={{ width: 10, height: 10, borderRadius: "50%", backgroundColor: "#8B5CF6" }} />
+              <span>{afterLabel}: {afterValue}%</span>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     if (type === "before_after_chart") {
       const barGrow = interpolate(localFrame, [6, 36], [0, 1], {
         extrapolateLeft: "clamp",

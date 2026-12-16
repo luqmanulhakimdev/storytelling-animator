@@ -18,9 +18,12 @@ cp "$SKILL_DIR/templates/MainStory.tsx" "$TARGET_DIR/src/MainStory.tsx"
 cp "$SKILL_DIR/templates/Root.tsx" "$TARGET_DIR/src/Root.tsx"
 cp "$SKILL_DIR/templates/components/"*.tsx "$TARGET_DIR/src/components/"
 
-echo "[3/4] Copying SFX assets..."
-mkdir -p "$TARGET_DIR/public/sfx"
+echo "[3/4] Copying SFX & built-in vector image assets..."
+mkdir -p "$TARGET_DIR/public/sfx" "$TARGET_DIR/public/images"
 cp -r "$SKILL_DIR/templates/public/sfx/"* "$TARGET_DIR/public/sfx/"
+if [ -d "$SKILL_DIR/templates/public/images" ]; then
+  cp -rn "$SKILL_DIR/templates/public/images/"* "$TARGET_DIR/public/images/" 2>/dev/null || cp -r "$SKILL_DIR/templates/public/images/"* "$TARGET_DIR/public/images/"
+fi
 
 echo "[4/4] Syncing project audio (if available)..."
 if [ -f "project/audio/voiceover.mp3" ]; then

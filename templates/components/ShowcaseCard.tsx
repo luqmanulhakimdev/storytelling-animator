@@ -21,12 +21,26 @@ export type ShowcaseCardType =
   | "stat_card"
   | "hub_diagram"
   | "phone_mockup"
-  | "stopwatch_split";
+  | "stopwatch_split"
+  | "slider_deck"
+  | "card_stack"
+  | "alert_stack"
+  | "hero_title"
+  | "erd_diagram"
+  | "mind_map";
 
 export interface HubNode {
   label?: string;
   imageSrc?: string;
   checked?: boolean;
+}
+
+export interface SliderDeckItem {
+  title: string;
+  subtitle?: string;
+  badge?: string;
+  imageSrc?: string;
+  footer?: string;
 }
 
 export interface ShowcaseCardProps {
@@ -47,6 +61,7 @@ export interface ShowcaseCardProps {
   accentColor?: string;
   playSfx?: boolean;
   nodes?: HubNode[];
+  slides?: SliderDeckItem[];
   highlightIndex?: number;
   accentWord?: string;
 }
@@ -69,6 +84,7 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
   accentColor = "#4E6351",
   playSfx = true,
   nodes = [],
+  slides = [],
   highlightIndex = 1,
   accentWord = "DETIK",
 }) => {
@@ -156,6 +172,1289 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
   };
 
   const renderBody = () => {
+    if (type === "erd_diagram") {
+      // Modern Entity-Relationship Diagram (1 parent entity table -> 2-3 child entity tables via orthogonal crow's-foot connectors)
+      const childNodes =
+        nodes.length > 0
+          ? nodes.slice(0, 3)
+          : [
+              { label: "iMac · Desktop", checked: true },
+              { label: "iPod · Audio", checked: true },
+              { label: "iPhone · Mobile", checked: true },
+            ];
+      const count = childNodes.length;
+      const boxW = count === 2 ? 390 : 276;
+      const parentFields =
+        lines.length > 0
+          ? lines.slice(0, 3)
+          : ["PK  id_core", "FK  ecosystem_id", "STR era_launch"];
+      const pulseT = (localFrame % 48) / 48;
+      const childColors = ["#0EA5E9", "#10B981", "#8B5CF6"];
+
+      return (
+        <div
+          style={{
+            width: Math.max(width, 920),
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            position: "relative",
+          }}
+        >
+          {/* Primary Entity Table Card */}
+          <div
+            style={{
+              width: 470,
+              backgroundColor: "#FFFFFF",
+              border: "3px solid #18181B",
+              borderRadius: 18,
+              boxShadow: "0px 8px 0px #18181B",
+              overflow: "hidden",
+              zIndex: 2,
+            }}
+          >
+            <div
+              style={{
+                backgroundColor: accentColor,
+                color: "#FFFFFF",
+                padding: "12px 20px",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                borderBottom: "3px solid #18181B",
+              }}
+            >
+              <span style={{ fontFamily: monoFont, fontSize: 23, fontWeight: 700 }}>
+                ⊞ {title || "CORE_SYSTEM"}
+              </span>
+              <span
+                style={{
+                  fontFamily: monoFont,
+                  fontSize: 16,
+                  fontWeight: 700,
+                  backgroundColor: "rgba(255,255,255,0.22)",
+                  padding: "3px 10px",
+                  borderRadius: 8,
+                }}
+              >
+                {subtitle || "ENTITY · 1:N"}
+              </span>
+            </div>
+            <div style={{ padding: "12px 18px", display: "flex", flexDirection: "column", gap: 8 }}>
+              {parentFields.map((field, idx) => {
+                const parts = field.split(/\s+/);
+                const badge = parts[0] || "COL";
+                const rest = parts.slice(1).join(" ") || field;
+                const badgeBg =
+                  badge === "PK" ? "#FEF3C7" : badge === "FK" ? "#DBEAFE" : "#F3F4F6";
+                const badgeInk =
+                  badge === "PK" ? "#B45309" : badge === "FK" ? "#1D4ED8" : "#374151";
+                return (
+                  <div
+                    key={`pk-${idx}`}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      fontFamily: monoFont,
+                      fontSize: 20,
+                      color: "#18181B",
+                      borderTop: idx > 0 ? "1.5px dashed #E5E7EB" : "none",
+                      paddingTop: idx > 0 ? 7 : 0,
+                    }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      <span
+                        style={{
+                          fontSize: 15,
+                          fontWeight: 700,
+                          backgroundColor: badgeBg,
+                          color: badgeInk,
+                          padding: "2px 8px",
+                          borderRadius: 6,
+                        }}
+                      >
+                        {badge}
+                      </span>
+                      <span style={{ fontWeight: 600 }}>{rest}</span>
+                    </div>
+                    <span style={{ fontSize: 16, color: "#9CA3AF" }}>not null</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Orthogonal ERD Crow's-Foot Connector SVG */}
+          <svg
+            width="920"
+            height="120"
+            viewBox="0 0 920 120"
+            style={{ overflow: "visible", marginTop: -2, marginBottom: -2 }}
+          >
+            {/* Trunk down from parent */}
+            <line x1="460" y1="0" x2="460" y2="54" stroke="#18181B" strokeWidth="3.5" />
+            {/* One-side tick mark (1) */}
+            <line x1="446" y1="18" x2="474" y2="18" stroke="#18181B" strokeWidth="3.5" />
+
+            {/* Horizontal bus bar */}
+            {count === 2 ? (
+              <line x1="230" y1="54" x2="690" y2="54" stroke="#18181B" strokeWidth="3.5" />
+            ) : (
+              <line x1="150" y1="54" x2="770" y2="54" stroke="#18181B" strokeWidth="3.5" />
+            )}
+
+            {/* Drops + Crow's-foot many markers + animated pulse dots */}
+            {(count === 2 ? [230, 690] : [150, 460, 770]).map((cx, idx) => {
+              const py = pulseT < 0.4 ? pulseT / 0.4 * 54 : 54 + ((pulseT - 0.4) / 0.6) * 66;
+              const px = pulseT < 0.4 ? 460 : 460 + ((cx - 460) * Math.min(1, (pulseT - 0.4) / 0.35));
+              return (
+                <g key={`erd-branch-${idx}`}>
+                  <line x1={cx} y1="54" x2={cx} y2="118" stroke="#18181B" strokeWidth="3.5" />
+                  {/* Crow's foot (N) */}
+                  <line x1={cx} y1="98" x2={cx - 12} y2="118" stroke="#18181B" strokeWidth="3" />
+                  <line x1={cx} y1="98" x2={cx + 12} y2="118" stroke="#18181B" strokeWidth="3" />
+                  <circle cx={cx} cy="88" r="5.5" fill="#FFFFFF" stroke="#18181B" strokeWidth="3" />
+                  {/* Moving data packet */}
+                  <circle cx={px} cy={py} r="7" fill={childColors[idx % childColors.length]} stroke="#18181B" strokeWidth="2" />
+                </g>
+              );
+            })}
+          </svg>
+
+          {/* Related Child Entity Cards */}
+          <div style={{ display: "flex", gap: 24, justifyContent: "center", width: "100%" }}>
+            {childNodes.map((node, idx) => {
+              const cSpring = spring({
+                frame: Math.max(0, localFrame - 10 - idx * 8),
+                fps,
+                config: { damping: 13, stiffness: 200, mass: 0.7 },
+              });
+              const col = childColors[idx % childColors.length];
+              const [namePart, descPart] = (node.label || `Table ${idx + 1}`).split("·").map((s) => s.trim());
+              return (
+                <div
+                  key={`erd-child-${idx}`}
+                  style={{
+                    width: boxW,
+                    backgroundColor: "#FFFFFF",
+                    border: "3px solid #18181B",
+                    borderRadius: 16,
+                    boxShadow: "0px 6px 0px #18181B",
+                    overflow: "hidden",
+                    transform: `scale(${interpolate(cSpring, [0, 1], [0.82, 1])})`,
+                    opacity: cSpring,
+                  }}
+                >
+                  <div
+                    style={{
+                      backgroundColor: col,
+                      color: "#FFFFFF",
+                      padding: "8px 14px",
+                      fontFamily: monoFont,
+                      fontSize: 18,
+                      fontWeight: 700,
+                      borderBottom: "2.5px solid #18181B",
+                      display: "flex",
+                      justifyContent: "space-between",
+                    }}
+                  >
+                    <span>{namePart}</span>
+                    <span style={{ opacity: 0.85 }}>∞</span>
+                  </div>
+                  <div style={{ padding: "12px 14px", display: "flex", flexDirection: "column", gap: 8, alignItems: "center" }}>
+                    {node.imageSrc && (
+                      <Img
+                        src={node.imageSrc.startsWith("http") ? node.imageSrc : staticFile(node.imageSrc)}
+                        style={{
+                          width: 96,
+                          height: 96,
+                          objectFit: "cover",
+                          borderRadius: 12,
+                          border: "2px solid #E5E7EB",
+                        }}
+                      />
+                    )}
+                    <div
+                      style={{
+                        fontFamily: monoFont,
+                        fontSize: 17,
+                        fontWeight: 700,
+                        color: "#334155",
+                        textAlign: "center",
+                      }}
+                    >
+                      {descPart || "FK → core_id"}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    if (type === "mind_map") {
+      // Modern Organic Curved-Bezier Mind Map (Central glowing pill -> 4 curved branches left/right)
+      const branchNodes =
+        nodes.length > 0
+          ? nodes.slice(0, 4)
+          : [
+              { label: "Embodied AI" },
+              { label: "Sensor 3D" },
+              { label: "Servo Aktuator" },
+              { label: "Tangan Cekatan" },
+            ];
+      const palette = [
+        { bg: "#E0F2FE", border: "#0284C7", dot: "#0EA5E9" },
+        { bg: "#DCFCE7", border: "#15803D", dot: "#10B981" },
+        { bg: "#F3E8FF", border: "#7E22CE", dot: "#8B5CF6" },
+        { bg: "#FEF3C7", border: "#B45309", dot: "#F59E0B" },
+      ];
+      // Coordinates inside 960x540 stage
+      const cx = 480;
+      const cy = 270;
+      const positions = [
+        { x: 185, y: 105 },
+        { x: 775, y: 105 },
+        { x: 185, y: 435 },
+        { x: 775, y: 435 },
+      ];
+
+      return (
+        <div
+          style={{
+            width: 960,
+            height: 540,
+            position: "relative",
+          }}
+        >
+          {/* Smooth S-curve Bezier Mind Map Branches */}
+          <svg
+            width="960"
+            height="540"
+            viewBox="0 0 960 540"
+            style={{ position: "absolute", inset: 0, overflow: "visible" }}
+          >
+            {branchNodes.map((_, idx) => {
+              const pos = positions[idx % 4];
+              const col = palette[idx % 4];
+              const midX = (cx + pos.x) / 2;
+              const d = `M ${cx} ${cy} C ${midX} ${cy}, ${midX} ${pos.y}, ${pos.x} ${pos.y}`;
+              const draw = interpolate(localFrame, [4 + idx * 5, 22 + idx * 5], [500, 0], {
+                extrapolateLeft: "clamp",
+                extrapolateRight: "clamp",
+              });
+              return (
+                <g key={`mm-curve-${idx}`}>
+                  <path
+                    d={d}
+                    fill="none"
+                    stroke={col.border}
+                    strokeWidth="5"
+                    strokeLinecap="round"
+                    strokeDasharray="500"
+                    strokeDashoffset={draw}
+                    opacity={0.78}
+                  />
+                  <circle cx={pos.x} cy={pos.y} r="7" fill={col.dot} stroke="#18181B" strokeWidth="2.5" />
+                </g>
+              );
+            })}
+          </svg>
+
+          {/* 4 Surrounding Organic Pill Nodes */}
+          {branchNodes.map((node, idx) => {
+            const pos = positions[idx % 4];
+            const col = palette[idx % 4];
+            const nSpring = spring({
+              frame: Math.max(0, localFrame - 12 - idx * 6),
+              fps,
+              config: { damping: 12, stiffness: 210, mass: 0.65 },
+            });
+            return (
+              <div
+                key={`mm-node-${idx}`}
+                style={{
+                  position: "absolute",
+                  left: pos.x,
+                  top: pos.y,
+                  transform: `translate(-50%, -50%) scale(${interpolate(nSpring, [0, 1], [0.7, 1])})`,
+                  opacity: nSpring,
+                  backgroundColor: "#FFFFFF",
+                  border: `3px solid #18181B`,
+                  borderRadius: 22,
+                  padding: "14px 22px",
+                  boxShadow: "0px 6px 0px #18181B",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 12,
+                  minWidth: 260,
+                  justifyContent: "center",
+                }}
+              >
+                <span
+                  style={{
+                    width: 18,
+                    height: 18,
+                    borderRadius: "50%",
+                    backgroundColor: col.dot,
+                    border: "2.5px solid #18181B",
+                    flexShrink: 0,
+                  }}
+                />
+                {node.imageSrc && (
+                  <Img
+                    src={node.imageSrc.startsWith("http") ? node.imageSrc : staticFile(node.imageSrc)}
+                    style={{
+                      width: 44,
+                      height: 44,
+                      borderRadius: 10,
+                      objectFit: "cover",
+                      border: "2px solid #E5E7EB",
+                    }}
+                  />
+                )}
+                <span
+                  style={{
+                    fontFamily: sansFont,
+                    fontSize: 24,
+                    fontWeight: 800,
+                    color: "#0F172A",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {node.label}
+                </span>
+              </div>
+            );
+          })}
+
+          {/* Central Glowing Mind Map Core Node */}
+          <div
+            style={{
+              position: "absolute",
+              left: cx,
+              top: cy,
+              transform: "translate(-50%, -50%)",
+              backgroundColor: accentColor,
+              color: "#FFFFFF",
+              border: "4px solid #18181B",
+              borderRadius: 999,
+              padding: "22px 42px",
+              boxShadow: "0px 10px 0px #18181B",
+              textAlign: "center",
+              zIndex: 4,
+            }}
+          >
+            <div style={{ fontFamily: sansFont, fontSize: 34, fontWeight: 800, lineHeight: 1.1 }}>
+              {title || "ECOSYSTEM"}
+            </div>
+            {subtitle && (
+              <div style={{ fontFamily: monoFont, fontSize: 18, fontWeight: 700, opacity: 0.9, marginTop: 4 }}>
+                {subtitle}
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    if (type === "hero_title") {
+      const line1 = lines[0] || title;
+      const line2 = lines[1] || "";
+      const highlightText = lines[2] || "";
+      return (
+        <div
+          style={{
+            width: Math.max(width, 960),
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            textAlign: "center",
+            gap: 24,
+          }}
+        >
+          {/* Crisp top eyebrow badge */}
+          {headerText && (
+            <div
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 12,
+                backgroundColor: "#FFFFFF",
+                border: "3px solid #18181B",
+                borderRadius: 999,
+                padding: "12px 30px",
+                boxShadow: "0px 6px 0px #18181B",
+                fontFamily: monoFont,
+                fontSize: 28,
+                fontWeight: 700,
+                color: accentColor,
+                letterSpacing: "0.06em",
+              }}
+            >
+              <span>⚡</span>
+              <span>{headerText}</span>
+            </div>
+          )}
+
+          {/* Giant Ultra-Readable Centered Title */}
+          <div
+            style={{
+              fontFamily: sansFont,
+              fontSize: 88,
+              fontWeight: 800,
+              lineHeight: 1.06,
+              color: "#0F172A",
+              letterSpacing: "-0.025em",
+              textShadow: "0px 4px 0px rgba(255,255,255,0.92)",
+              padding: "0 16px",
+            }}
+          >
+            {line1}
+            {line2 && (
+              <>
+                <br />
+                <span>{line2}</span>
+              </>
+            )}
+          </div>
+
+          {/* High-contrast kinetic highlight strip for the hook punchline */}
+          {highlightText && (
+            <div
+              style={{
+                backgroundColor: accentColor,
+                color: "#FFFFFF",
+                border: "3.5px solid #18181B",
+                borderRadius: 22,
+                padding: "18px 38px",
+                boxShadow: "0px 8px 0px #18181B",
+                fontFamily: sansFont,
+                fontSize: 56,
+                fontWeight: 800,
+                lineHeight: 1.1,
+                transform: "rotate(-1.2deg)",
+              }}
+            >
+              {highlightText}
+            </div>
+          )}
+
+          {/* Optional clean subtitle */}
+          {subtitle && (
+            <div
+              style={{
+                fontFamily: monoFont,
+                fontSize: 30,
+                fontWeight: 700,
+                color: "#334155",
+                backgroundColor: "rgba(255, 255, 255, 0.85)",
+                border: "2px solid rgba(15, 23, 42, 0.16)",
+                borderRadius: 14,
+                padding: "10px 24px",
+              }}
+            >
+              {subtitle}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    if (type === "alert_stack") {
+      // Staggered springs for the 3 stacked tiers (top banner -> tilted dialog -> bottom solution pill)
+      const s1 = spring({
+        frame: Math.max(0, localFrame),
+        fps,
+        config: { damping: 14, stiffness: 200, mass: 0.7 },
+      });
+      const s2 = spring({
+        frame: Math.max(0, localFrame - 12),
+        fps,
+        config: { damping: 13, stiffness: 190, mass: 0.75 },
+      });
+      const s3 = spring({
+        frame: Math.max(0, localFrame - 24),
+        fps,
+        config: { damping: 14, stiffness: 200, mass: 0.7 },
+      });
+
+      const dialogHeader = lines[0] || "Session · System Notice";
+      const dialogLine1 = lines[1] || "Sesi terputus otomatis...";
+      const dialogLine2 = lines[2] || "Upgrade atau cari alternatif yang lebih bebas.";
+      const bottomHeadline = lines[3] || "SOLUSI OPEN SOURCE MODERN";
+
+      return (
+        <div
+          style={{
+            width: Math.max(width, 840),
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 28,
+          }}
+        >
+          {/* Tier 1: Calm Warm-Cream & Terracotta Top Hero Banner */}
+          <div
+            style={{
+              width: "100%",
+              backgroundColor: "#FFFBF2",
+              border: "3.5px solid #18181B",
+              outline: "4px solid #F3A683",
+              outlineOffset: "-8px",
+              borderRadius: 24,
+              padding: "22px 30px",
+              boxShadow: "0px 10px 0px #18181B",
+              transform: `scale(${interpolate(s1, [0, 1], [0.9, 1])}) translateY(${interpolate(s1, [0, 1], [36, 0])}px)`,
+              opacity: interpolate(s1, [0, 0.3], [0, 1], { extrapolateRight: "clamp" }),
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 20,
+            }}
+          >
+            {/* Left calm sky-blue icon pill */}
+            <div
+              style={{
+                width: 68,
+                height: 68,
+                borderRadius: 18,
+                backgroundColor: "#DCEEFB",
+                border: "3px solid #18181B",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 32,
+                fontWeight: 900,
+                color: "#1D4ED8",
+                flexShrink: 0,
+              }}
+            >
+              ⇄
+            </div>
+
+            {/* Center Eyebrow + Main Headline + Sub-badge */}
+            <div style={{ flex: 1, textAlign: "center" }}>
+              {headerText && headerText !== "terminal" && (
+                <div
+                  style={{
+                    fontFamily: monoFont,
+                    fontSize: 17,
+                    fontWeight: 700,
+                    color: "#6B7280",
+                    letterSpacing: "1.2px",
+                    textTransform: "uppercase",
+                  }}
+                >
+                  {headerText}
+                </div>
+              )}
+              <div
+                style={{
+                  fontFamily: sansFont,
+                  fontSize: 40,
+                  fontWeight: 800,
+                  color: "#18181B",
+                  lineHeight: 1.15,
+                  marginTop: 4,
+                }}
+              >
+                {title}
+              </div>
+              {calloutLeft && (
+                <div
+                  style={{
+                    fontFamily: monoFont,
+                    fontSize: 18,
+                    fontWeight: 700,
+                    color: "#D96B4F",
+                    marginTop: 4,
+                  }}
+                >
+                  {calloutLeft}
+                </div>
+              )}
+            </div>
+
+            {/* Right warm terracotta chevron accent */}
+            <div
+              style={{
+                width: 54,
+                height: 54,
+                borderRadius: 14,
+                backgroundColor: "#FDE8E2",
+                border: "2.5px solid #E07A5F",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontFamily: sansFont,
+                fontSize: 28,
+                fontWeight: 800,
+                color: "#D96B4F",
+                flexShrink: 0,
+              }}
+            >
+              »
+            </div>
+          </div>
+
+          {/* Tier 2: Tilted Crisp White Dialog Card with Calm Coral Header */}
+          <div
+            style={{
+              width: "92%",
+              backgroundColor: "#FFFFFF",
+              border: "3.5px solid #18181B",
+              borderRadius: 22,
+              overflow: "hidden",
+              boxShadow: "0px 10px 0px #18181B",
+              transform: `rotate(-1.8deg) scale(${interpolate(s2, [0, 1], [0.88, 1])}) translateY(${interpolate(s2, [0, 1], [40, 0])}px)`,
+              opacity: interpolate(s2, [0, 0.3], [0, 1], { extrapolateRight: "clamp" }),
+            }}
+          >
+            {/* Soft Coral-Terracotta Dialog Header */}
+            <div
+              style={{
+                backgroundColor: "#E07A5F",
+                borderBottom: "3px solid #18181B",
+                padding: "12px 22px",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                fontFamily: monoFont,
+                fontSize: 19,
+                fontWeight: 700,
+                color: "#FFFFFF",
+              }}
+            >
+              <span>{dialogHeader}</span>
+              <span style={{ fontSize: 22 }}>×</span>
+            </div>
+
+            {/* Dialog Content */}
+            <div
+              style={{
+                padding: "24px 28px 20px 28px",
+                display: "flex",
+                alignItems: "center",
+                gap: 24,
+              }}
+            >
+              <div
+                style={{
+                  width: 78,
+                  height: 78,
+                  borderRadius: "50%",
+                  backgroundColor: "#FDE8E2",
+                  border: "3.5px solid #E07A5F",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: 38,
+                  fontWeight: 900,
+                  color: "#D95D42",
+                  flexShrink: 0,
+                }}
+              >
+                ✕
+              </div>
+              <div style={{ flex: 1 }}>
+                <div
+                  style={{
+                    fontFamily: monoFont,
+                    fontSize: 26,
+                    fontWeight: 700,
+                    color: "#D95D42",
+                  }}
+                >
+                  {subtitle || "NOTICE DETECTED!"}
+                </div>
+                <div
+                  style={{
+                    fontFamily: sansFont,
+                    fontSize: 21,
+                    fontWeight: 800,
+                    color: "#18181B",
+                    marginTop: 6,
+                  }}
+                >
+                  {dialogLine1}
+                </div>
+                <div
+                  style={{
+                    fontFamily: monoFont,
+                    fontSize: 18,
+                    color: "#6B7280",
+                    marginTop: 4,
+                  }}
+                >
+                  {dialogLine2}
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom-right soft button */}
+            {calloutRight && (
+              <div style={{ display: "flex", justifyContent: "flex-end", padding: "0 26px 20px 26px" }}>
+                <div
+                  style={{
+                    backgroundColor: "#FEF2EE",
+                    border: "2.5px solid #E07A5F",
+                    borderRadius: 12,
+                    padding: "8px 22px",
+                    fontFamily: monoFont,
+                    fontSize: 18,
+                    fontWeight: 700,
+                    color: "#C9573D",
+                  }}
+                >
+                  {calloutRight}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Tier 3: Calm Pastel-Mint / Sky Solution Pill Banner */}
+          <div
+            style={{
+              width: "95%",
+              backgroundColor: "#EDF6F2",
+              border: "3.5px solid #18181B",
+              outline: "4px solid #93C5B0",
+              outlineOffset: "-8px",
+              borderRadius: 22,
+              padding: "18px 28px",
+              boxShadow: "0px 8px 0px #18181B",
+              transform: `scale(${interpolate(s3, [0, 1], [0.9, 1])}) translateY(${interpolate(s3, [0, 1], [34, 0])}px)`,
+              opacity: interpolate(s3, [0, 0.3], [0, 1], { extrapolateRight: "clamp" }),
+              display: "flex",
+              alignItems: "center",
+              gap: 22,
+            }}
+          >
+            <div
+              style={{
+                width: 66,
+                height: 66,
+                borderRadius: "50%",
+                backgroundColor: "#FEF3C7",
+                border: "3px solid #18181B",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 32,
+                flexShrink: 0,
+              }}
+            >
+              ⚡
+            </div>
+            <div>
+              <div
+                style={{
+                  fontFamily: monoFont,
+                  fontSize: 16,
+                  fontWeight: 700,
+                  color: "#3F735D",
+                  letterSpacing: "1px",
+                  textTransform: "uppercase",
+                }}
+              >
+                {accentWord !== "DETIK" ? accentWord : "ALTERNATIF BARU"}
+              </div>
+              <div
+                style={{
+                  fontFamily: monoFont,
+                  fontSize: 27,
+                  fontWeight: 700,
+                  color: "#18181B",
+                  marginTop: 2,
+                }}
+              >
+                {bottomHeadline}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    if (type === "card_stack") {
+      const totalCards = Math.max(2, Math.min(15, value || 8));
+      const framesPerDrop = Math.max(8, Math.floor(110 / totalCards));
+      const droppedCount = Math.min(totalCards, Math.floor(localFrame / framesPerDrop) + 1);
+      const visibleStart = Math.max(0, droppedCount - 5);
+
+      return (
+        <div
+          style={{
+            width: Math.max(width, 860),
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "flex-start",
+            gap: 24,
+          }}
+        >
+          {/* Subtle click SFX on card drops (first 5 drops so it's crisp, not noisy) */}
+          {playSfx &&
+            Array.from({ length: Math.min(6, totalCards) }).map((_, i) => (
+              <Sequence key={`stack-sfx-${i}`} from={delayFrames + i * framesPerDrop} durationInFrames={10}>
+                <Audio src={staticFile("sfx/click.mp3")} volume={0.34} />
+              </Sequence>
+            ))}
+
+          {/* Top pill header (e.g. 1 · remotion-dev / skills ★ 9.1k) */}
+          {headerText && headerText !== "terminal" && (
+            <div
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 12,
+                backgroundColor: "#FFFFFF",
+                border: "3px solid #111111",
+                borderRadius: 999,
+                padding: "8px 22px",
+                boxShadow: "0px 4px 0px #111111",
+                fontFamily: monoFont,
+                fontSize: 22,
+                fontWeight: 700,
+                color: "#111111",
+              }}
+            >
+              <span
+                style={{
+                  width: 30,
+                  height: 30,
+                  borderRadius: "50%",
+                  backgroundColor: accentColor,
+                  color: "#FFFFFF",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: 16,
+                  fontWeight: 800,
+                }}
+              >
+                1
+              </span>
+              <span>{headerText}</span>
+            </div>
+          )}
+
+          {/* Split Row: Stacked Cards on Left + Live Counter on Right */}
+          <div
+            style={{
+              width: "100%",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 36,
+            }}
+          >
+            {/* Physical Slapping Card Stack */}
+            <div style={{ position: "relative", width: 530, height: 370 }}>
+              {Array.from({ length: droppedCount - visibleStart }).map((_, offsetIdx) => {
+                const cardIdx = visibleStart + offsetIdx;
+                const dropFrame = cardIdx * framesPerDrop;
+                const dropSpring = spring({
+                  frame: Math.max(0, localFrame - dropFrame),
+                  fps,
+                  config: { damping: 13, stiffness: 230, mass: 0.65 },
+                });
+                const isTop = cardIdx === droppedCount - 1;
+                const depthFromTop = droppedCount - 1 - cardIdx;
+                const tiltAngles = [-3.2, 2.4, -2.1, 3.1, -1.6, 2.7];
+                const baseRot = tiltAngles[cardIdx % tiltAngles.length];
+                const slideInY = interpolate(dropSpring, [0, 1], [-85, 0]);
+                const slideInScale = interpolate(dropSpring, [0, 1], [1.08, 1]);
+                const stackShiftX = -depthFromTop * 10;
+                const stackShiftY = depthFromTop * 7;
+
+                return (
+                  <div
+                    key={cardIdx}
+                    style={{
+                      position: "absolute",
+                      left: 28 + stackShiftX,
+                      top: 14 + stackShiftY,
+                      width: 470,
+                      height: 330,
+                      backgroundColor: "#FFFFFF",
+                      border: "3.5px solid #111111",
+                      borderRadius: 20,
+                      padding: "20px 24px",
+                      boxShadow: isTop
+                        ? "0px 14px 28px rgba(0,0,0,0.16), 0px 6px 0px #111111"
+                        : "0px 4px 0px #111111",
+                      transform: `translateY(${slideInY}px) scale(${slideInScale}) rotate(${baseRot}deg)`,
+                      display: "flex",
+                      flexDirection: "column",
+                      justifyContent: "space-between",
+                      zIndex: cardIdx + 1,
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        fontFamily: monoFont,
+                        fontSize: 22,
+                        fontWeight: 700,
+                        color: "#374151",
+                      }}
+                    >
+                      <span>{title || "storyboard"}</span>
+                      <span style={{ color: accentColor }}>v{cardIdx + 1}</span>
+                    </div>
+
+                    {/* Clean 4x2 storyboard wireframe grid inside card */}
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(4, 1fr)",
+                        gap: 12,
+                        marginTop: 12,
+                        flex: 1,
+                      }}
+                    >
+                      {Array.from({ length: 8 }).map((__, cellIdx) => {
+                        const highlighted = (cellIdx + cardIdx) % 3 === 0;
+                        return (
+                          <div
+                            key={cellIdx}
+                            style={{
+                              backgroundColor: highlighted ? "#E6EFE8" : "#F8FAFC",
+                              border: "2px solid #E2E8F0",
+                              borderRadius: 10,
+                              padding: 8,
+                              display: "flex",
+                              flexDirection: "column",
+                              justifyContent: "space-between",
+                            }}
+                          >
+                            <div style={{ width: "75%", height: 6, borderRadius: 3, backgroundColor: "#94A3B8" }} />
+                            <div
+                              style={{
+                                width: 18,
+                                height: 18,
+                                borderRadius: "50%",
+                                backgroundColor: highlighted ? accentColor : "#94A3B8",
+                              }}
+                            />
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Right Big Live Revision Counter */}
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                minWidth: 240,
+                gap: 6,
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: monoFont,
+                  fontSize: 28,
+                  fontWeight: 700,
+                  color: "#4B5563",
+                }}
+              >
+                {subtitle || "revisi ke-"}
+              </div>
+              <div
+                style={{
+                  fontFamily: sansFont,
+                  fontSize: 124,
+                  fontWeight: 800,
+                  color: accentColor,
+                  lineHeight: 0.95,
+                  letterSpacing: "-3px",
+                }}
+              >
+                {droppedCount}
+              </div>
+              {calloutRight && (
+                <div
+                  style={{
+                    marginTop: 10,
+                    backgroundColor: accentColor,
+                    color: "#FFFFFF",
+                    fontFamily: monoFont,
+                    fontSize: 20,
+                    fontWeight: 700,
+                    padding: "6px 16px",
+                    borderRadius: 10,
+                  }}
+                >
+                  {calloutRight}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    if (type === "slider_deck") {
+      const deck: SliderDeckItem[] =
+        slides.length > 0
+          ? slides
+          : [
+              { title: "Slide 1", subtitle: "Item pertama", badge: "Public", footer: "★ 12.4k  ⑂ 1.2k" },
+              { title: "Slide 2", subtitle: "Item kedua", badge: "Public", footer: "★ 48.1k  ⑂ 5.4k" },
+              { title: "Slide 3", subtitle: "Item ketiga", badge: "Public", footer: "★ 92.0k  ⑂ 9.8k" },
+            ];
+      const framesPerSlide = 34; // snappy ~0.55s cascade per card!
+      const cardW = 390;
+
+      // Smoothly reveal cards 0..N-1 in an overlapping fanned deck (like 7 repo GitHub!)
+      const activeCount = Math.min(deck.length, Math.floor(localFrame / framesPerSlide) + 1);
+
+      return (
+        <div
+          style={{
+            width: 1040,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "flex-start",
+            gap: 28,
+            overflow: "visible",
+          }}
+        >
+          {/* Slider audio cues: crisp whoosh + pop on each incoming card */}
+          {playSfx &&
+            deck.slice(1).map((_, idx) => {
+              const triggerFrame = (idx + 1) * framesPerSlide;
+              return (
+                <React.Fragment key={`slide-sfx-${idx}`}>
+                  <Sequence from={delayFrames + triggerFrame} durationInFrames={20}>
+                    <Audio src={staticFile("sfx/whoosh.mp3")} volume={0.30} />
+                  </Sequence>
+                  <Sequence from={delayFrames + triggerFrame + 5} durationInFrames={10}>
+                    <Audio src={staticFile("sfx/click.mp3")} volume={0.28} />
+                  </Sequence>
+                </React.Fragment>
+              );
+            })}
+
+          {/* Top Pill Counter + Tilted Black Tag (like "7 repo GitHub" + "gratis") */}
+          <div style={{ display: "flex", alignItems: "center", gap: 22, paddingLeft: 28 }}>
+            <div
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 12,
+                backgroundColor: "#FFFFFF",
+                border: "3px solid #111111",
+                borderRadius: 999,
+                padding: "10px 24px",
+                fontFamily: sansFont,
+                fontSize: 26,
+                fontWeight: 800,
+                color: "#111111",
+                boxShadow: "0px 4px 0px #111111",
+              }}
+            >
+              <span>●</span>
+              <span>
+                {activeCount} {headerText !== "terminal" ? headerText : "items"}
+              </span>
+            </div>
+            {calloutRight && (
+              <div
+                style={{
+                  backgroundColor: "#111111",
+                  color: "#FFFFFF",
+                  borderRadius: 12,
+                  padding: "10px 22px",
+                  fontFamily: sansFont,
+                  fontSize: 26,
+                  fontWeight: 800,
+                  transform: "rotate(-4deg)",
+                  boxShadow: "0px 8px 18px rgba(0,0,0,0.28)",
+                }}
+              >
+                {calloutRight}
+              </div>
+            )}
+          </div>
+
+          {/* Fanned Overlapping Card Cascade Deck */}
+          <div
+            style={{
+              position: "relative",
+              width: 1040,
+              height: 490,
+              overflow: "visible",
+            }}
+          >
+            {deck.slice(0, activeCount).map((item, idx) => {
+              const enterFrame = idx * framesPerSlide;
+              const enterSpring = spring({
+                frame: Math.max(0, localFrame - enterFrame),
+                fps,
+                config: { damping: 14, stiffness: 195, mass: 0.72 },
+              });
+              const depthFromFront = activeCount - 1 - idx; // 0 = frontmost right card
+              // Compress older cards smoothly to the left like a fanned playing-card deck
+              const spacing = activeCount <= 2 ? 270 : activeCount === 3 ? 210 : 145;
+              const baseX = 760 - depthFromFront * spacing;
+              const slideInX = interpolate(enterSpring, [0, 1], [360, 0]);
+              const fanY = 245 + depthFromFront * 12;
+              const fanRot = depthFromFront === 0 ? 2.5 : -1.2 - depthFromFront * 1.4;
+              const fanScale = Math.max(0.84, 1.0 - depthFromFront * 0.04);
+              const fanOpacity = Math.max(0.45, 1.0 - depthFromFront * 0.14);
+
+              const resolvedSrc = item.imageSrc
+                ? item.imageSrc.startsWith("http")
+                  ? item.imageSrc
+                  : staticFile(item.imageSrc)
+                : null;
+
+              return (
+                <div
+                  key={idx}
+                  style={{
+                    position: "absolute",
+                    left: baseX + slideInX,
+                    top: fanY,
+                    width: cardW,
+                    minHeight: 445,
+                    transform: `translate(-50%, -50%) scale(${fanScale}) rotate(${fanRot}deg)`,
+                    opacity: fanOpacity,
+                    backgroundColor: "#FFFFFF",
+                    border: "3.5px solid #111111",
+                    borderRadius: 22,
+                    padding: "20px 22px",
+                    boxShadow:
+                      depthFromFront === 0
+                        ? "0px 18px 36px rgba(0,0,0,0.28), 0px 6px 0px #111111"
+                        : "-6px 8px 20px rgba(0,0,0,0.18), 0px 5px 0px #111111",
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "space-between",
+                    gap: 12,
+                    zIndex: idx + 1,
+                  }}
+                >
+                  {/* Editorial Repo-Style Header */}
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <span style={{ fontFamily: monoFont, fontSize: 17, fontWeight: 700, color: "#6B7280" }}>
+                      /{item.title.toLowerCase().replace(/\s+/g, "-")}
+                    </span>
+                    <span
+                      style={{
+                        border: "1.5px solid #D1D5DB",
+                        borderRadius: 999,
+                        padding: "3px 10px",
+                        fontFamily: monoFont,
+                        fontSize: 14,
+                        fontWeight: 700,
+                        color: "#4B5563",
+                      }}
+                    >
+                      {item.badge || "Public"}
+                    </span>
+                  </div>
+
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      fontFamily: monoFont,
+                      fontSize: 14,
+                      color: "#9CA3AF",
+                      borderBottom: "1.5px solid #E5E7EB",
+                      paddingBottom: 8,
+                    }}
+                  >
+                    <span>README.md</span>
+                    <span>#{idx + 1}</span>
+                  </div>
+
+                  {/* Center Visual */}
+                  {resolvedSrc && (
+                    <div
+                      style={{
+                        width: "100%",
+                        height: 165,
+                        borderRadius: 14,
+                        overflow: "hidden",
+                        backgroundColor: "#F9FAFB",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Img
+                        src={resolvedSrc}
+                        style={{ width: "100%", height: "100%", objectFit: "contain" }}
+                      />
+                    </div>
+                  )}
+
+                  {/* Bold Centered Title + Subtitle */}
+                  <div style={{ textAlign: "center" }}>
+                    <div
+                      style={{
+                        fontFamily: sansFont,
+                        fontSize: 32,
+                        fontWeight: 800,
+                        color: "#111111",
+                        lineHeight: 1.15,
+                      }}
+                    >
+                      {item.title}
+                    </div>
+                    {item.subtitle && (
+                      <div
+                        style={{
+                          fontFamily: monoFont,
+                          fontSize: 17,
+                          color: "#4B5563",
+                          marginTop: 6,
+                          lineHeight: 1.3,
+                        }}
+                      >
+                        {item.subtitle}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Bottom Metadata Bar (Star / Fork style) */}
+                  <div
+                    style={{
+                      borderTop: "1.5px solid #E5E7EB",
+                      paddingTop: 10,
+                      display: "flex",
+                      justifyContent: "center",
+                      fontFamily: monoFont,
+                      fontSize: 16,
+                      fontWeight: 700,
+                      color: "#111111",
+                    }}
+                  >
+                    {item.footer || `★ Milestone #${idx + 1}`}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
     if (type === "hub_diagram") {
       const displayNodes: HubNode[] =
         nodes.length > 0
@@ -1075,9 +2374,19 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
 
   return (
     <>
-      {playSfx && (calloutRight || calloutLeft) && (
+      {playSfx && (calloutRight || calloutLeft) && type !== "slider_deck" && (
         <Sequence from={delayFrames + rightCalloutDelay} durationInFrames={30}>
           <Audio src={staticFile("sfx/pop.mp3")} volume={0.55} />
+        </Sequence>
+      )}
+      {playSfx && type === "stat_card" && (
+        <Sequence from={delayFrames + 8} durationInFrames={30}>
+          <Audio src={staticFile("sfx/chime.mp3")} volume={0.42} />
+        </Sequence>
+      )}
+      {playSfx && (type === "hub_diagram" || type === "checklist" || type === "alert_stack") && (
+        <Sequence from={delayFrames + 14} durationInFrames={32}>
+          <Audio src={staticFile("sfx/success.mp3")} volume={0.36} />
         </Sequence>
       )}
       <div

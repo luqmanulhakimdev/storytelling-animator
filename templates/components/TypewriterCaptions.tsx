@@ -100,11 +100,15 @@ export const TypewriterCaptions: React.FC<TypewriterCaptionsProps> = ({
       const wordItem = captions[i];
       current.push(wordItem);
 
-      const endsSentence = /[.?!]$/.test(wordItem.word.trim());
-      const nextWord = captions[i + 1];
-      const hasLongPauseAfter = nextWord ? nextWord.startMs - wordItem.endMs > 850 : false;
+      const trimmed = wordItem.word.trim();
+      // Strictly reset ONLY when a sentence finishes with '.', '?', or '!'
+      // so the writing never disappears mid-sentence while the narrator is still speaking.
+      const endsSentence = /[.?!]["'”’)]*$/.test(trimmed);
+      // Safety valve only for extreme run-on sentences (> 34 words) so normal sentences NEVER reset mid-thought
+      const endsCommaOverflow = current.length >= 30 && /[,;]$/.test(trimmed);
+      const hardOverflow = current.length >= 38;
 
-      if (endsSentence || hasLongPauseAfter || current.length >= wordsPerChunk) {
+      if (endsSentence || endsCommaOverflow || hardOverflow) {
         result.push(current);
         current = [];
       }
@@ -113,7 +117,7 @@ export const TypewriterCaptions: React.FC<TypewriterCaptionsProps> = ({
       result.push(current);
     }
     return result;
-  }, [captions, wordsPerChunk]);
+  }, [captions]);
 
   const activeChunkIndex = chunks.findIndex((chunk, idx) => {
     const start = chunk[0]?.startMs ?? 0;
@@ -302,15 +306,20 @@ export const TypewriterCaptions: React.FC<TypewriterCaptionsProps> = ({
   const isMiddle = activePosition === "middle";
   const isBottom = activePosition === "bottom";
 
+  // Adaptive font size so full sentences (up to 3-4 lines) fit cleanly without overlapping cards/props
+  const chunkWordCount = activeChunk.length;
+  const adaptiveFontSize =
+    chunkWordCount >= 26 ? 26 : chunkWordCount >= 20 ? 29 : chunkWordCount >= 14 ? 32 : 36;
+
   return (
     <AbsoluteFill
       style={{
         justifyContent: isBottom ? "flex-end" : "flex-start",
         alignItems: isMiddle ? "center" : "flex-start",
-        paddingTop: isBottom ? 0 : isMiddle ? 960 : topOffset,
+        paddingTop: isBottom ? 0 : isMiddle ? 920 : topOffset,
         paddingBottom: isBottom ? 210 : 0,
-        paddingLeft: 80,
-        paddingRight: 80,
+        paddingLeft: 72,
+        paddingRight: 72,
         pointerEvents: "none",
       }}
     >
@@ -320,26 +329,38 @@ export const TypewriterCaptions: React.FC<TypewriterCaptionsProps> = ({
           flexDirection: "column",
           alignItems: isMiddle ? "center" : "flex-start",
           textAlign: isMiddle ? "center" : "left",
-          gap: 14,
-          maxWidth: 920,
+          gap: 12,
+          maxWidth: 936,
         }}
       >
         <div
           style={{
             fontFamily: monoFont,
-            fontWeight: 500,
-            fontSize: 36,
-            lineHeight: 1.35,
+            fontWeight: 600,
+            fontSize: adaptiveFontSize,
+            lineHeight: 1.32,
             color: textColor,
             display: "flex",
             flexWrap: "wrap",
+            justifyContent: isMiddle ? "center" : "flex-start",
             alignItems: "center",
-            gap: "10px",
+            gap: "6px 10px",
           }}
         >
-          {(emphasizeAsKinetic ? leadWords : visibleWords).map((w, i) => (
-            <span key={`${w.startMs}-${i}`}>{w.word}</span>
-          ))}
+          {(emphasizeAsKinetic ? leadWords : visibleWords).map((w, i, arr) => {
+            const isActiveTypingWord = !emphasizeAsKinetic && i === arr.length - 1 && currentTimeMs < w.endMs;
+            let displayText = w.word;
+            if (isActiveTypingWord) {
+              const wordDur = Math.max(70, w.endMs - w.startMs);
+              const charProgress = Math.max(
+                0.15,
+                Math.min(1, (currentTimeMs - w.startMs) / (wordDur * 0.85))
+              );
+              const visibleChars = Math.max(1, Math.ceil(w.word.length * charProgress));
+              displayText = w.word.slice(0, visibleChars);
+            }
+            return <span key={`${w.startMs}-${i}`}>{displayText}</span>;
+          })}
           {!emphasizeAsKinetic && (
             <span
               style={{

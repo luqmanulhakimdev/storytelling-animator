@@ -99,6 +99,19 @@ Skill ini mengotomatiskan pembuatan video animasi storytelling vertikal (9:16) b
      - `hub_diagram`: diagram pohon modern — kartu dokumen berlipat di atas (`title`, `subtitle`) dengan garis putus-putus + titik kuning animasi mengalir ke 2–4 tile ikon squircle di bawah (`nodes: [{ label, imageSrc, checked }]`).
      - `phone_mockup`: mockup layar smartphone gelap dengan baris UI (`lines`), sorotan kotak seleksi Figma merah (`highlightIndex`), dan pil callout merah mengambang (`calloutRight`).
      - `stopwatch_split`: layout editorial split — stopwatch animasi minimalis di kiri (`value` detik), tipografi tebal di kanan (`title`, `subtitle`, `accentWord` merah besar), dan pil kuning mengambang di bawah (`calloutLeft`).
+     - `slider_deck`: **Fanned Overlapping Card Cascade** (kartu bertumpuk mengipas ke kiri seperti dek kartu / `7 repo GitHub` dengan header `README.md`, badge `Public`, counter atas + tag miring hitam, serta SFX `whoosh` + `click` tiap kartu masuk).
+     - `card_stack`: **Physical Slapping Card Stack + Live Counter** (tumpukan kartu `v1 → v11` yang jatuh menumpuk satu per satu di kiri dengan SFX `click` + angka counter raksasa di kanan seperti `revisi ke- 11`).
+     - `alert_stack`: **3-Tier Stacked Story Card** berwarna cerah & kalem (banner judul krem-terakota di atas → jendela dialog miring putih-coral di tengah → pil solusi pastel-mint di bawah, muncul bertahap dengan SFX `pop` & `success`).
+   - **Sound Effects Bawaan (8 SFX aktif di `templates/public/sfx/`):**
+     - `pop.mp3` — *Bubbly UI pop* untuk badge/callout & kemunculan prop.
+     - `whoosh.mp3` — *Airy pan whoosh* otomatis pada transisi `slide`, `overlapping`, `wipe`, `blurry` & geseran `slider_deck`.
+     - `click.mp3` — *Mechanical snap tick* saat kartu `slider_deck` berhenti di tengah.
+     - `chime.mp3` — Dentingan harmonik otomatis pada `stat_card` / milestone angka besar.
+     - `glitch.mp3` — *Digital bitcrush zap* otomatis pada transisi `glitch` & `flicker`.
+     - `paper_rip.mp3` — Efek robekan kertas otomatis pada transisi `paper_rip`.
+     - `zoom_swoosh.mp3` — *Sub-bass punch + air rush* otomatis pada transisi `zoom_punch`.
+     - `success.mp3` — *Ascending 3-note chime* otomatis pada `hub_diagram` & `checklist`.
+   - **Writing Sync (Typewriter Karakter-per-Karakter):** `TypewriterCaptions.tsx` otomatis mengetik **huruf demi huruf** mengikuti rentang `[startMs, endMs]` tiap kata dengan kursor blok `█` di ujung kata aktif, lalu memunculkan kata kunci penting sebagai *kinetic highlight sticker* di baris bawah tanpa menghapus konteks kalimat di atas.
    - **Maskot (`characters[]`):**
      - `variant`: `pixel_cat` (default dengan lip-sync 60fps), `chibi_head`, `chibi_full`.
      - `pose`: `idle`, `talking`, `happy` (senang), `laughing` (tertawa `^ ^`), `excited` (semangat/antusias + bintang), `shocked` (terkejut `O O`), `pointing` (menunjuk papan pakai kaki kucing), `sad`, `thinking`, `walking`.
@@ -117,9 +130,14 @@ Skill ini mengotomatiskan pembuatan video animasi storytelling vertikal (9:16) b
      - Buat komposisi **abstrak / kolase scrapbook** yang berjiwa seni menggunakan kombinasi:
        1. **`rotation` (kemiringan organik):** miringkan tiap item antara `-14°` hingga `+14°` secara bergantian (misal `-11`, `+8`, `-6`, `+12`).
        2. **Tinggi `y` tidak sejajar (*staggered elevation*):** variasikan `y` antar-item sejauh `60–180px` membentuk kurva lengkung (*floating arc / halo* mengelilingi maskot), tangga diagonal (*diagonal cascade*), atau kelompok bertumpuk sedikit (*overlapping corner* dengan `zIndex`).
-       3. **Hierarki ukuran (`scale`):** bedakan ukuran item utama (`0.85–0.98`) dengan item pendukung (`0.54–0.72`) agar ada kedalaman visual.
+       3. **Hierarki ukuran (`scale`):** buat **gambar/foto utama lebih besar dari maskot** (`scale: 0.96–1.32` untuk 1–2 gambar utama, `0.88–0.98` untuk 3–4 gambar), sementara maskot di-scale proporsional (`0.78–0.88`) di sisi berlawanan agar visual utama selalu jelas terbaca.
        4. **Posisi maskot variatif antar-scene:** jangan selalu menaruh maskot di pojok kanan-bawah — selang-seling antara tengah-bawah (`x: 540, y: 1580`) dikelilingi orbit stiker kiri-kanan-atas, kiri-bawah (`x: 245, y: 1560`) dengan kolase diagonal di kanan, atau kanan-bawah (`x: 830, y: 1570`) dengan Polaroid bertumpuk miring di kiri.
        5. **`delayFrames`:** atur kemunculan tiap prop tepat saat nama/objeknya disebut di narasi.
+   - **Pustaka Aset Vektor Bawaan (`templates/public/images/*.svg`, otomatis disalin `init_studio.sh`):**
+     - **Logo Tech:** `images/logo_google.svg`, `images/logo_meta.svg`, `images/logo_nvidia.svg`, `images/logo_netflix.svg`, `images/logo_tesla.svg`
+     - **Hardware & Komputer:** `images/comp_pcb.svg` (PCB hijau), `images/comp_tangled_cables.svg` (kabel kusut & putus `⚠ ERROR!`), `images/comp_sound_blaster.svg`, `images/comp_cdrom.svg`, `images/comp_gpu.svg`, `images/comp_windows_gui.svg`, `images/comp_multimedia_4k.svg`
+     - **Peta Arsitektural Top-Down:** `images/sv_map_before.svg` (pedesaan/kebun 1950s), `images/sv_map_after.svg` (kota teknologi modern)
+     - **Brand Avatar:** `templates/public/brand/profile_the_engineer.svg` (maskot pixel-cat `@TheEngineer` 1080×1080)
    - **Animasi Kontekstual (`props[].type`):** Opsional, gunakan **hanya jika benar-benar sesuai konteks scene**:
      - Antariksa & Sinyal: `stars_moon`, `rocket`, `space_shuttle`, `satellite`, `radio_wave`, `radar_dish`, `airplane`
      - Teknologi & AI: `computer`, `cyberpunk_robot`, `gadgets` (MacBook + Tablet + HP), `brain`, `lightbulb`

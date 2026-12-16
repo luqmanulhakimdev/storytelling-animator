@@ -27,7 +27,9 @@ export type ShowcaseCardType =
   | "alert_stack"
   | "hero_title"
   | "erd_diagram"
-  | "mind_map";
+  | "mind_map"
+  | "card_3d_showcase"
+  | "world_route_map";
 
 export interface HubNode {
   label?: string;
@@ -172,6 +174,233 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
   };
 
   const renderBody = () => {
+    if (type === "card_3d_showcase") {
+      // 3D Perspective Tilting Showcase Card with glass specular sheen sweep & floating depth badge
+      const tiltY = Math.sin(localFrame * 0.05) * 9 - interpolate(enterSpring, [0, 1], [24, 0]);
+      const tiltX = Math.cos(localFrame * 0.04) * 4 + 3;
+      const sheenX = interpolate(localFrame % 95, [0, 55, 95], [-140, 140, 140]);
+      return (
+        <div style={{ perspective: 1100, width: Math.max(width, 840) }}>
+          <div
+            style={{
+              position: "relative",
+              backgroundColor: "#FFFFFF",
+              border: "3.5px solid #18181B",
+              borderRadius: 28,
+              padding: "30px 34px",
+              boxShadow: "14px 18px 0px rgba(15, 23, 42, 0.90)",
+              transform: `rotateY(${tiltY.toFixed(2)}deg) rotateX(${tiltX.toFixed(2)}deg)`,
+              transformStyle: "preserve-3d",
+              overflow: "hidden",
+            }}
+          >
+            {/* Animated glass specular sheen */}
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                background:
+                  "linear-gradient(115deg, transparent 35%, rgba(56, 189, 248, 0.22) 50%, transparent 65%)",
+                transform: `translateX(${sheenX}%)`,
+                pointerEvents: "none",
+              }}
+            />
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+              <span
+                style={{
+                  fontFamily: monoFont,
+                  fontSize: 20,
+                  fontWeight: 700,
+                  color: accentColor,
+                  backgroundColor: "rgba(2, 132, 199, 0.12)",
+                  padding: "6px 16px",
+                  borderRadius: 999,
+                }}
+              >
+                ◆ {headerText || "3D SHOWCASE"}
+              </span>
+              {calloutRight && (
+                <span
+                  style={{
+                    fontFamily: sansFont,
+                    fontSize: 22,
+                    fontWeight: 800,
+                    backgroundColor: accentColor,
+                    color: "#FFFFFF",
+                    border: "2.5px solid #18181B",
+                    borderRadius: 12,
+                    padding: "6px 16px",
+                    boxShadow: "0px 4px 0px #18181B",
+                  }}
+                >
+                  {calloutRight}
+                </span>
+              )}
+            </div>
+            <div
+              style={{
+                fontFamily: sansFont,
+                fontSize: 44,
+                fontWeight: 800,
+                color: "#0F172A",
+                lineHeight: 1.12,
+                marginBottom: 12,
+              }}
+            >
+              {title}
+            </div>
+            {subtitle && (
+              <div style={{ fontFamily: monoFont, fontSize: 23, color: "#475569", lineHeight: 1.4 }}>
+                {subtitle}
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
+
+    if (type === "world_route_map") {
+      // Animated Editorial Travel / Tech Route Map with curved SVG flight paths & pulsing city pins
+      const routeNodes =
+        nodes.length >= 2
+          ? nodes.slice(0, 3)
+          : [
+              { label: "Silicon Valley" },
+              { label: "Beijing" },
+              { label: "Hangzhou" },
+            ];
+      const pinCoords =
+        routeNodes.length === 2
+          ? [
+              { x: 185, y: 265, color: "#0EA5E9" },
+              { x: 745, y: 185, color: "#10B981" },
+            ]
+          : [
+              { x: 165, y: 270, color: "#0EA5E9" },
+              { x: 515, y: 155, color: "#8B5CF6" },
+              { x: 780, y: 255, color: "#10B981" },
+            ];
+      const draw1 = interpolate(localFrame, [8, 38], [520, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+      const draw2 = interpolate(localFrame, [32, 62], [440, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+
+      return (
+        <div
+          style={{
+            width: Math.max(width, 920),
+            backgroundColor: "#FFFFFF",
+            border: "3.5px solid #18181B",
+            borderRadius: 26,
+            boxShadow: "0px 10px 0px #18181B",
+            overflow: "hidden",
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: "#0F172A",
+              color: "#FFFFFF",
+              padding: "14px 24px",
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              borderBottom: "3px solid #18181B",
+            }}
+          >
+            <span style={{ fontFamily: monoFont, fontSize: 21, fontWeight: 700 }}>
+              🌐 {title || "GLOBAL TECH ROUTE"}
+            </span>
+            <span style={{ fontFamily: monoFont, fontSize: 18, color: "#38BDF8", fontWeight: 700 }}>
+              {subtitle || "LIVE ROUTE"}
+            </span>
+          </div>
+          <div style={{ position: "relative", height: 390, backgroundColor: "#EAF6FC" }}>
+            <svg width="920" height="390" viewBox="0 0 920 390">
+              {/* Subtle map latitude/longitude grid */}
+              {[95, 195, 295].map((y, i) => (
+                <line key={`lat-${i}`} x1="0" y1={y} x2="920" y2={y} stroke="#94A3B8" strokeWidth="1.5" strokeDasharray="6 10" opacity={0.35} />
+              ))}
+              {[180, 360, 540, 720].map((x, i) => (
+                <line key={`lon-${i}`} x1={x} y1="0" x2={x} y2="390" stroke="#94A3B8" strokeWidth="1.5" strokeDasharray="6 10" opacity={0.35} />
+              ))}
+              {/* Stylized editorial landmass silhouettes */}
+              <path
+                d="M 55 155 Q 130 110, 235 150 Q 285 215, 230 310 Q 150 340, 85 290 Z"
+                fill="#BFDBFE"
+                stroke="#60A5FA"
+                strokeWidth="2.5"
+                opacity={0.75}
+              />
+              <path
+                d="M 410 105 Q 560 75, 735 120 Q 855 170, 830 295 Q 725 345, 590 315 Q 455 270, 410 175 Z"
+                fill="#A7F3D0"
+                stroke="#34D399"
+                strokeWidth="2.5"
+                opacity={0.75}
+              />
+              {/* Animated curved flight/signal route paths */}
+              <path
+                d={`M ${pinCoords[0].x} ${pinCoords[0].y} Q ${(pinCoords[0].x + pinCoords[1].x) / 2} 55, ${pinCoords[1].x} ${pinCoords[1].y}`}
+                fill="none"
+                stroke="#0284C7"
+                strokeWidth="6"
+                strokeLinecap="round"
+                strokeDasharray="520"
+                strokeDashoffset={draw1}
+              />
+              {pinCoords.length === 3 && (
+                <path
+                  d={`M ${pinCoords[1].x} ${pinCoords[1].y} Q ${(pinCoords[1].x + pinCoords[2].x) / 2} 95, ${pinCoords[2].x} ${pinCoords[2].y}`}
+                  fill="none"
+                  stroke="#7C3AED"
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                  strokeDasharray="440"
+                  strokeDashoffset={draw2}
+                />
+              )}
+              {/* Pulsing city pins */}
+              {pinCoords.map((pt, idx) => {
+                const pulse = 1 + 0.35 * Math.sin(localFrame * 0.16 + idx * 1.4);
+                return (
+                  <g key={`pin-${idx}`}>
+                    <circle cx={pt.x} cy={pt.y} r={22 * pulse} fill={pt.color} opacity={0.22} />
+                    <circle cx={pt.x} cy={pt.y} r="11" fill={pt.color} stroke="#18181B" strokeWidth="3.5" />
+                    <circle cx={pt.x} cy={pt.y} r="4" fill="#FFFFFF" />
+                  </g>
+                );
+              })}
+            </svg>
+            {/* Floating city labels */}
+            {routeNodes.map((n, idx) => {
+              const pt = pinCoords[idx];
+              return (
+                <div
+                  key={`city-${idx}`}
+                  style={{
+                    position: "absolute",
+                    left: pt.x,
+                    top: pt.y + 34,
+                    transform: "translateX(-50%)",
+                    backgroundColor: "#FFFFFF",
+                    border: "2.5px solid #18181B",
+                    borderRadius: 999,
+                    padding: "6px 18px",
+                    boxShadow: "0px 4px 0px #18181B",
+                    fontFamily: sansFont,
+                    fontSize: 21,
+                    fontWeight: 800,
+                    color: "#0F172A",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  📍 {n.label}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
     if (type === "erd_diagram") {
       // Modern Entity-Relationship Diagram (1 parent entity table -> 2-3 child entity tables via orthogonal crow's-foot connectors)
       const childNodes =

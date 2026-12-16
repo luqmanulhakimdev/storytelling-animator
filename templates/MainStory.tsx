@@ -223,7 +223,18 @@ export const MainStory: React.FC<MainStoryProps> = ({
       {storyboard.audio?.bgm && (
         <Audio
           src={staticFile(storyboard.audio.bgm)}
-          volume={storyboard.audio.bgmVolume ?? 0.1}
+          volume={(f) => {
+            // Dynamic real-time auto audio ducking driven by voiceover RMS audioLevels
+            const baseVol = storyboard.audio?.bgmVolume ?? 0.16;
+            const winStart = Math.max(0, f - 10);
+            const winEnd = Math.min(audioLevels.length - 1, f + 10);
+            let peak = 0;
+            for (let k = winStart; k <= winEnd; k++) {
+              if ((audioLevels[k] ?? 0) > peak) peak = audioLevels[k] ?? 0;
+            }
+            // Duck smoothly to 35% of baseVol while narrator speaks; swell gently to 100% in pauses
+            return peak > 0.08 ? baseVol * 0.35 : baseVol;
+          }}
           loop
         />
       )}

@@ -10,6 +10,8 @@ import {
   useVideoConfig,
 } from "remotion";
 import { loadFont } from "@remotion/google-fonts/Montserrat";
+import { Lottie } from "@remotion/lottie";
+import { pulseRadarLottie, sparkleBurstLottie } from "./lottieAssets";
 
 const { fontFamily: montserratFont } = loadFont("normal", {
   weights: ["700", "900"],
@@ -41,11 +43,12 @@ export type PropType =
   | "radial_gauge"
   | "sparkline_card"
   | "donut_metric_card"
+  | "lottie_fx"
   | "stat_card"
   | "custom_image";
 
 export type PropEntrance = "pop" | "slide_up" | "slide_left" | "drop";
-export type ImageFrameStyle = "polaroid" | "tape" | "sticker" | "circle";
+export type ImageFrameStyle = "polaroid" | "tape" | "sticker" | "circle" | "cutout";
 
 export interface AnimatedPropProps {
   type: PropType;
@@ -138,6 +141,16 @@ export const AnimatedProp: React.FC<AnimatedPropProps> = ({
   const wave3 = ((localFrame + 30) % 45) / 45;
 
   const renderContent = () => {
+    if (type === "lottie_fx") {
+      // Lightweight Remotion Lottie micro-animation ("sparkle_burst" or "pulse_radar")
+      const animData = label === "pulse_radar" ? pulseRadarLottie : sparkleBurstLottie;
+      return (
+        <div style={{ width: 170, height: 170, pointerEvents: "none" }}>
+          <Lottie animationData={animData} loop style={{ width: 170, height: 170 }} />
+        </div>
+      );
+    }
+
     if (type === "radial_gauge") {
       // Speedometer / Semi-circular Arc Gauge Performance Card
       const sweep = interpolate(localFrame, [6, 36], [0, Math.min(1, afterValue / 100)], {
@@ -464,6 +477,49 @@ export const AnimatedProp: React.FC<AnimatedPropProps> = ({
                   padding: "3px 12px",
                   borderRadius: 999,
                   letterSpacing: "0.3px",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {label}
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      if (frameStyle === "cutout") {
+        // Die-cut rembg transparent PNG sticker with zero box frame & soft drop shadow
+        return (
+          <div
+            style={{
+              position: "relative",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+            }}
+          >
+            <Img
+              src={resolvedSrc}
+              style={{
+                width: 245,
+                height: 245,
+                objectFit: "contain",
+                filter: "drop-shadow(0px 10px 16px rgba(15, 23, 42, 0.28))",
+              }}
+            />
+            {label && label !== "STAT" && (
+              <div
+                style={{
+                  marginTop: -12,
+                  backgroundColor: "#FFFFFF",
+                  color: "#111111",
+                  border: "3px solid #111111",
+                  boxShadow: "0px 4px 0px #111111",
+                  fontFamily: montserratFont,
+                  fontSize: 18,
+                  fontWeight: 900,
+                  padding: "4px 14px",
+                  borderRadius: 999,
                   whiteSpace: "nowrap",
                 }}
               >

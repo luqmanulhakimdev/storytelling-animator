@@ -10,8 +10,6 @@ import {
   useVideoConfig,
 } from "remotion";
 import { loadFont } from "@remotion/google-fonts/Montserrat";
-import { Lottie } from "@remotion/lottie";
-import { pulseRadarLottie, sparkleBurstLottie } from "./lottieAssets";
 
 const { fontFamily: montserratFont } = loadFont("normal", {
   weights: ["700", "900"],
@@ -142,12 +140,45 @@ export const AnimatedProp: React.FC<AnimatedPropProps> = ({
 
   const renderContent = () => {
     if (type === "lottie_fx") {
-      // Lightweight Remotion Lottie micro-animation ("sparkle_burst" or "pulse_radar")
-      const animData = label === "pulse_radar" ? pulseRadarLottie : sparkleBurstLottie;
+      // Crisp 100% deterministic Remotion SVG micro-animations (never renders broken blue boxes)
+      const t = (localFrame % 60) / 60;
+      if (label === "pulse_radar") {
+        const r1 = 18 + t * 62;
+        const o1 = Math.max(0, 1 - t);
+        const t2 = ((localFrame + 30) % 60) / 60;
+        const r2 = 18 + t2 * 62;
+        const o2 = Math.max(0, 1 - t2);
+        return (
+          <svg width="170" height="170" viewBox="0 0 170 170" style={{ pointerEvents: "none" }}>
+            <circle cx="85" cy="85" r={r1} fill="none" stroke="#0EA5E9" strokeWidth="4.5" opacity={o1 * 0.85} />
+            <circle cx="85" cy="85" r={r2} fill="none" stroke="#8B5CF6" strokeWidth="4" opacity={o2 * 0.8} />
+            <circle cx="85" cy="85" r="11" fill="#0EA5E9" stroke="#101A30" strokeWidth="3" />
+          </svg>
+        );
+      }
+      const rot = localFrame * 2.5;
+      const sc = 0.85 + 0.2 * Math.sin(localFrame * 0.14);
       return (
-        <div style={{ width: 170, height: 170, pointerEvents: "none" }}>
-          <Lottie animationData={animData} loop style={{ width: 170, height: 170 }} />
-        </div>
+        <svg width="160" height="160" viewBox="0 0 160 160" style={{ pointerEvents: "none" }}>
+          <g transform={`translate(80 80) rotate(${rot}) scale(${sc})`}>
+            <path
+              d="M 0 -42 L 11 -11 L 42 0 L 11 11 L 0 42 L -11 11 L -42 0 L -11 -11 Z"
+              fill="#F59E0B"
+              stroke="#101A30"
+              strokeWidth="4"
+              strokeLinejoin="round"
+            />
+          </g>
+          <g transform={`translate(128 38) rotate(${-rot * 1.2}) scale(0.55)`}>
+            <path
+              d="M 0 -30 L 8 -8 L 30 0 L 8 8 L 0 30 L -8 8 L -30 0 L -8 -8 Z"
+              fill="#10B981"
+              stroke="#101A30"
+              strokeWidth="4"
+              strokeLinejoin="round"
+            />
+          </g>
+        </svg>
       );
     }
 
@@ -619,9 +650,10 @@ export const AnimatedProp: React.FC<AnimatedPropProps> = ({
           <Img
             src={resolvedSrc}
             style={{
-              width: 190,
-              height: 190,
+              width: 265,
+              height: 205,
               objectFit: "cover",
+              objectPosition: "center 25%",
               borderRadius: 12,
               border: "2px solid #E5E7EB",
             }}

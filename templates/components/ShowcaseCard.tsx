@@ -2,6 +2,7 @@ import React from "react";
 import { Audio, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { loadFont as loadMono } from "@remotion/google-fonts/JetBrainsMono";
 import { loadFont as loadSans } from "@remotion/google-fonts/PlusJakartaSans";
+import { loadFont as loadSerif } from "@remotion/google-fonts/PlayfairDisplay";
 
 const { fontFamily: monoFont } = loadMono("normal", {
   weights: ["500", "700"],
@@ -10,6 +11,16 @@ const { fontFamily: monoFont } = loadMono("normal", {
 
 const { fontFamily: sansFont } = loadSans("normal", {
   weights: ["700", "800"],
+  subsets: ["latin"],
+});
+
+const { fontFamily: serifFont } = loadSerif("normal", {
+  weights: ["700", "800"],
+  subsets: ["latin"],
+});
+
+const { fontFamily: serifItalicFont } = loadSerif("italic", {
+  weights: ["700"],
   subsets: ["latin"],
 });
 
@@ -29,7 +40,8 @@ export type ShowcaseCardType =
   | "erd_diagram"
   | "mind_map"
   | "card_3d_showcase"
-  | "world_route_map";
+  | "world_route_map"
+  | "editorial_collage_cover";
 
 export interface HubNode {
   label?: string;
@@ -174,6 +186,217 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
   };
 
   const renderBody = () => {
+    if (type === "editorial_collage_cover") {
+      // Viral Tech-Editorial Cover (Mixed Serif/Italic + Bold Sans top headline + subtitle,
+      // designed to pair with mascot at bottom-center surrounded radially by story artifacts!)
+      // lines: [line1Before, accentItalicWord, line2After, pillMeta, promptBoxText, vfxTag]
+      const line1 = lines[0] || title || "Sejarah Dunia Film:";
+      const accentPhrase = lines[1] || "Hitam-Putih";
+      const line2 = lines[2] || "ke CGI & AI.";
+      const metaBadge = headerText || "✦ @TheEngineer · 130 Tahun Sinema";
+      const promptText = lines[3] || "Buat adegan sinematik 4K, efek CGI + AI...";
+      const sliderLabel = lines[4] || "VFX Speed · 10x";
+
+      return (
+        <div
+          style={{
+            width: 1020,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            textAlign: "center",
+            position: "relative",
+          }}
+        >
+          {/* Subtle top dark editorial pill badge (like Ref 4 "✦ ChatGPT Images 2.6 · rilis 4 Nov") */}
+          <div
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 10,
+              backgroundColor: "#18181B",
+              color: "#FFFFFF",
+              borderRadius: 999,
+              padding: "10px 26px",
+              boxShadow: "0px 10px 26px rgba(24, 24, 27, 0.18)",
+              fontFamily: monoFont,
+              fontSize: 22,
+              fontWeight: 700,
+              letterSpacing: "0.02em",
+              marginBottom: 24,
+            }}
+          >
+            <span style={{ color: accentColor }}>✦</span>
+            <span>{metaBadge.replace(/^✦\s*/, "")}</span>
+          </div>
+
+          {/* Mixed High-Contrast Editorial Headline (Classic Serif + Terracotta/Accent Italic + Sparkle) */}
+          <div
+            style={{
+              position: "relative",
+              fontFamily: serifFont,
+              fontSize: 82,
+              fontWeight: 800,
+              lineHeight: 1.06,
+              color: "#101A30",
+              letterSpacing: "-0.02em",
+              maxWidth: 960,
+            }}
+          >
+            <span>{line1}</span>
+            <br />
+            <span
+              style={{
+                fontFamily: serifItalicFont,
+                fontStyle: "italic",
+                color: accentColor,
+                fontSize: 88,
+                marginRight: 14,
+              }}
+            >
+              {accentPhrase}
+            </span>
+            <span>{line2}</span>
+            {/* 4-point editorial sparkle accent */}
+            <span
+              style={{
+                position: "absolute",
+                right: -12,
+                top: 64,
+                fontSize: 44,
+                color: accentColor,
+                lineHeight: 1,
+              }}
+            >
+              ✦
+            </span>
+          </div>
+
+          {/* Crisp Italic Serif Editorial Subtitle directly below headline */}
+          {subtitle && (
+            <div
+              style={{
+                marginTop: 22,
+                fontFamily: serifItalicFont,
+                fontStyle: "italic",
+                fontSize: 34,
+                fontWeight: 700,
+                color: "#334155",
+                maxWidth: 860,
+                lineHeight: 1.28,
+              }}
+            >
+              {subtitle}
+            </div>
+          )}
+
+          {/* Tactile Modern AI Video Prompt Box & Retro Media Player UI strip hovering mid-upper */}
+          <div
+            style={{
+              marginTop: 42,
+              width: 960,
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              padding: "0 14px",
+            }}
+          >
+            {/* Floating AI Video Prompt Box (like Ref 4 & 5) */}
+            <div
+              style={{
+                width: 470,
+                backgroundColor: "#FFFFFF",
+                borderRadius: 22,
+                padding: "18px 22px",
+                boxShadow: "0px 16px 36px rgba(16, 26, 48, 0.11)",
+                border: "1.5px solid rgba(16, 26, 48, 0.08)",
+                transform: "rotate(-2.5deg)",
+                textAlign: "left",
+              }}
+            >
+              <div style={{ fontFamily: sansFont, fontSize: 22, fontWeight: 700, color: "#1E293B", lineHeight: 1.3 }}>
+                {promptText} <span style={{ color: accentColor }}>✦</span>
+              </div>
+              <div style={{ marginTop: 14, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span style={{ fontFamily: monoFont, fontSize: 17, color: "#64748B" }}>+ AI Video · Sinematik</span>
+                <span
+                  style={{
+                    width: 34,
+                    height: 34,
+                    borderRadius: "50%",
+                    backgroundColor: accentColor,
+                    color: "#FFFFFF",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontSize: 18,
+                    fontWeight: 800,
+                  }}
+                >
+                  ↑
+                </span>
+              </div>
+            </div>
+
+            {/* Retro-Modern Media Player / VFX Timeline Widget */}
+            <div
+              style={{
+                width: 380,
+                backgroundColor: "#FFFFFF",
+                borderRadius: 18,
+                overflow: "hidden",
+                boxShadow: "0px 16px 36px rgba(16, 26, 48, 0.12)",
+                border: "2px solid #101A30",
+                transform: "rotate(3deg)",
+                textAlign: "left",
+              }}
+            >
+              <div
+                style={{
+                  backgroundColor: "#1D4ED8",
+                  color: "#FFFFFF",
+                  padding: "7px 14px",
+                  fontFamily: monoFont,
+                  fontSize: 16,
+                  fontWeight: 700,
+                  display: "flex",
+                  justifyContent: "space-between",
+                }}
+              >
+                <span>▶ cinema_vfx.mp4</span>
+                <span>◫ ×</span>
+              </div>
+              <div style={{ padding: "14px 16px", backgroundColor: "#F8FAFC" }}>
+                <div style={{ fontFamily: monoFont, fontSize: 16, fontWeight: 700, color: "#334155", marginBottom: 10 }}>
+                  {sliderLabel}
+                </div>
+                <div style={{ position: "relative", height: 8, backgroundColor: "#E2E8F0", borderRadius: 999 }}>
+                  <div style={{ width: "78%", height: "100%", backgroundColor: accentColor, borderRadius: 999 }} />
+                  <div
+                    style={{
+                      position: "absolute",
+                      left: "76%",
+                      top: -6,
+                      width: 20,
+                      height: 20,
+                      borderRadius: "50%",
+                      backgroundColor: "#FFFFFF",
+                      border: `3.5px solid ${accentColor}`,
+                    }}
+                  />
+                </div>
+                <div style={{ marginTop: 8, display: "flex", justifyContent: "space-between", fontFamily: monoFont, fontSize: 14, color: "#64748B" }}>
+                  <span>1895 B&W</span>
+                  <span>1993 CGI</span>
+                  <span style={{ color: accentColor, fontWeight: 700 }}>AI 4K</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     if (type === "card_3d_showcase") {
       // 3D Perspective Tilting Showcase Card with glass specular sheen sweep & floating depth badge
       const tiltY = Math.sin(localFrame * 0.05) * 9 - interpolate(enterSpring, [0, 1], [24, 0]);
@@ -813,10 +1036,10 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
                 alignItems: "center",
                 gap: 12,
                 backgroundColor: "#FFFFFF",
-                border: "3px solid #18181B",
+                border: "3px solid #101A30",
                 borderRadius: 999,
                 padding: "12px 30px",
-                boxShadow: "0px 6px 0px #18181B",
+                boxShadow: "0px 6px 0px #101A30",
                 fontFamily: monoFont,
                 fontSize: 28,
                 fontWeight: 700,
@@ -836,7 +1059,7 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
               fontSize: 88,
               fontWeight: 800,
               lineHeight: 1.06,
-              color: "#0F172A",
+              color: "#101A30",
               letterSpacing: "-0.025em",
               textShadow: "0px 4px 0px rgba(255,255,255,0.92)",
               padding: "0 16px",
@@ -857,10 +1080,10 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
               style={{
                 backgroundColor: accentColor,
                 color: "#FFFFFF",
-                border: "3.5px solid #18181B",
+                border: "3.5px solid #101A30",
                 borderRadius: 22,
                 padding: "18px 38px",
-                boxShadow: "0px 8px 0px #18181B",
+                boxShadow: "0px 8px 0px #101A30",
                 fontFamily: sansFont,
                 fontSize: 56,
                 fontWeight: 800,

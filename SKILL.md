@@ -23,12 +23,27 @@ Skill ini mengotomatiskan pembuatan video animasi storytelling vertikal (9:16) b
    - **Istilah & Kalimat Bahasa Inggris:** Biarkan istilah, nama brand, atau kalimat bahasa Inggris ditulis apa adanya (misalnya `SpaceX`, `Starlink`, `Falcon 9`, `Better Than Nothing Beta`) agar diucapkan dengan pelafalan bahasa Inggris yang natural, bukan diterjemahkan atau dieja dengan logat Indonesia.
    - **Kalimat Pendek + Tanda Baca Jelas:** Maksimal **5–9 kata per kalimat**. Selalu pakai koma (`,`), titik (`.`), atau tanda tanya (`?`) di akhir klausa agar jeda napas TTS natural dan *chunking* `TypewriterCaptions` memotong kalimat di tempat yang tepat.
    - **Jembatan Rasa Ingin Tahu:** Setiap perpindahan scene harus memancing kelanjutan (*"Masalahnya..."*, *"Terus gimana?"*, *"Tapi tunggu dulu..."*).
-   - **0–3 detik (Hook — Wajib Variatif):** Mulai dengan pertanyaan/komentar netizen (`comment_hook`) atau fakta kontras yang memancing rasa ingin tahu, lalu jawab singkat (`"Ada ✓"`, `"Simak ✓"`). **Gunakan variasi pembuka yang berbeda di setiap video** agar tidak monoton, misalnya:
-     - *"Ada yang nanya, ...?"*
-     - *"Siapa yang penasaran, ...?"*
-     - *"Kamu pengen tau nggak, ...?"*
-     - *"Gimana ceritanya ...?"*
-     - *"Nihh kujelasin yaa, ...!"*
+   - **0–3 detik (Hook — Wajib Variatif):** Mulai dengan pertanyaan/komentar netizen (`comment_hook`) atau fakta kontras yang memancing rasa ingin tahu, lalu jawab singkat (`"Ada ✓"`, `"Simak ✓"`). **Gunakan variasi pembuka, transisi masuk cerita, dan penutup CTA yang berbeda di setiap video** agar tidak monoton:
+     - **Variasi Pembuka (Hook):**
+       - *"Bayangin deh! ..."*
+       - *"Pernah kebayang nggak sih? ..."*
+       - *"Sadarkah kamu? ..."*
+       - *"Coba kita mundur sejenak ke masa lalu."*
+       - *"Ada satu hal menarik nih."*
+       - *"Ada yang nanya, ...?"* / *"Siapa yang penasaran, ...?"* / *"Kamu pengen tau nggak, ...?"*
+     - **Variasi Transisi Masuk Cerita:**
+       - *"Yuk, kita bedah ceritanya!"*
+       - *"Sini, kita telusuri dari awal."*
+       - *"Begini perjalanan lengkapnya."*
+       - *"Mari kita lihat gimana semuanya berubah."*
+       - *"Yuk, kita putar balik waktunya!"*
+       - *"Nih, kujelasin ya."*
+     - **Variasi Penutup (CTA Komentar):**
+       - *"Coba drop opini kamu di bawah ya!"*
+       - *"Kamu tim yang mana nih? Kasih tau di bawah!"*
+       - *"Menurutmu gimana? Yuk diskusi di kolom komentar!"*
+       - *"Spill pandanganmu di bawah dong!"*
+       - *"Setuju atau nggak nih? Langsung aja ramein di komentar!"*
    - **Isi (Poin Cepat / Kronologi):** Pecah menjadi scene pendek berdurasi **3–6 detik** per poin. Setiap scene **wajib** memiliki `cards` (minimal 1 UI card/terminal/stat) dan `characters` (maskot di kanan-bawah atau kiri-bawah dengan `leaderTarget` menunjuk ke kartu).
    - **Penutup (Takeaway / Loop):** Rangkum kesimpulan tajam dan ajak diskusi/komentar.
    - Estimasi panjang naskah:
@@ -213,10 +228,14 @@ Semua opsi di atas otomatis menghasilkan `project/audio/voiceover.mp3`, `project
    ```bash
    npx remotion render src/index.ts MainStory out/final_story.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p
    ```
-3. **WAJIB generate `out/thumbnail.png` (`1080×1920`)** pada setiap produksi video menggunakan `npx remotion still src/index.ts MainStory out/thumbnail.png --frame=55 --props=thumbnail_props.json` dengan desain cover yang *click-worthy* dan **TIDAK boleh monoton/sama antar-video**. Rotasi antara **4 arketipe layout thumbnail** serta variasikan warna latar (`pastel_sand`, `sage`, `dark`, `pastel_blue`, `pastel_peach`, `pastel_lavender`):
-   - **Arketipe A — Editorial Hub Top (`pastel_sand` / `pastel_blue`):** `hub_diagram` di bagian atas (`y: 595`) + `doc_card` judul di tengah (`y: 1165`) + maskot di kiri-bawah (`x: 215`) dengan 2 foto kolase miring (`tape` + `circle`) di kanan-bawah.
-   - **Arketipe B — Dark Growth Halo (`dark` + `bgEffect: "growth_bars"`):** `doc_card` judul di atas (`y: 540`) + 2 visual utama miring di tengah + maskot di tengah-bawah dikelilingi orbit 4 stiker (`frameStyle: "sticker"`).
-   - **Arketipe C — Sage Stat & Diagonal Collage (`sage` / `pastel_mint`):** `stat_card` angka raksasa di atas + kolase diagonal foto/produk di kiri-tengah + maskot di kanan-bawah (`x: 840`) + `before_after_chart` miring.
-   - **Arketipe D — Phone/Stopwatch Editorial (`paper_grid` / `pastel_peach`):** `phone_mockup` atau `stopwatch_split` sebagai *hero* utama di tengah + badge hook di atas + maskot di pojok bawah berseberangan.
-   - Selalu set `captions: []` pada `thumbnail_props.json` dan pastikan posisi gambar/maskot berbeda dari video sebelumnya.
+3. **WAJIB generate `out/thumbnail.png` (`1080×1920` vertikal atau `1280×720` horizontal 16:9)** pada setiap produksi video (atau saat user meminta pembuatan/redesain thumbnail) dengan mengikuti panduan lengkap di **[references/thumbnail_design_system.md](references/thumbnail_design_system.md)** (*THEENGINEER THUMBNAIL DESIGN SYSTEM*):
+   - **Wajib baca `references/thumbnail_design_system.md`** sebelum mendesain thumbnail agar mematuhi 100% Brand Identity, Visual Hierarchy, Creative Thinking Process (6 langkah), dan Quality Control.
+   - **Shared Tokens:** Typography/outline/shadow navy `#101A30`, card/polaroid `#FFFFFF`, tape `#F5DC5A`, teks banner `#FFFFFF`, maskot pixel-art warna asli (jangan di-tint).
+   - **Pilih TEPAT 1 Color Theme sesuai kategori konten** (dilarang mencampur primary accent antar-tema):
+     - **Tema A — Business & Tech Story (`theme: "thumb_business"`):** BG `#FFF0E5`, Primary `#D94B0B`, Secondary `#F6C7A9` (tokoh, konflik bisnis, profil perusahaan seperti Apple / Jobs vs Cook).
+     - **Tema B — Computer History & Engineering (`theme: "thumb_engineering"`):** BG `#D9F8EF`, Primary `#008568`, Secondary `#9BE3D5` (sejarah komputer, hardware, microchip, arsitektur sistem).
+     - **Tema C — Tech News & Future Tech (`theme: "thumb_future"`):** BG gradient `#E3F4FD → #E8E9FB`, Primary `#0077B6`, Secondary `#BDE4F8` (robotika, AI, tren masa depan + siluet blueprint/schematic).
+     - **Tema D — Tech History & Evolution (`theme: "thumb_history"`):** BG gradient `#EDE6FB → #F6E3F0`, Primary `#6D28D9`, Secondary `#D9CCF7`, Tertiary `#F4B6D2` (asal-usul, then-vs-now, evolusi kawasan/era seperti Silicon Valley).
+   - **Struktur Cover Vertikal (`hideTopBar: true`, `captions: []`):** Pill `"⚡ @TheEngineer · [KATEGORI]"` → Headline UPPERCASE singkat 3–7 kata (`#101A30`) → Banner subjudul miring (`primary accent`, teks putih) → Deskripsi Space Mono maks 2 baris → Area visual (polaroid rotasi `-4°..+4°` / *die-cut cutout* `rembg` dengan tape `#F5DC5A` opsional) → Maskot pixel-art di pojok kanan bawah.
+   - Saat diminta membuat thumbnail, berikan ringkasan konsep (Creative concept, Headline, Color theme + alasan, Layout) **dan langsung render desain finalnya (`PNG`)**.
 4. Laporkan lokasi file `out/final_story.mp4`, `out/thumbnail.png`, durasi total, dan ringkasan scene ke user.

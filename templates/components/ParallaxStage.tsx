@@ -15,7 +15,11 @@ export type StageTheme =
   | "cyber_mint"
   | "cyber_lavender"
   | "cyber_peach"
-  | "cyber_aqua";
+  | "cyber_aqua"
+  | "thumb_business"
+  | "thumb_engineering"
+  | "thumb_future"
+  | "thumb_history";
 
 export interface CameraConfig {
   zoomStart?: number;
@@ -52,6 +56,7 @@ const THEME_DEFAULTS: Record<
   StageTheme,
   {
     bg: string;
+    bgGradient?: string;
     patternColor: string;
     opacity: number;
     pattern: "dot" | "grid";
@@ -102,6 +107,37 @@ const THEME_DEFAULTS: Record<
     opacity: 0.24,
     pattern: "grid",
     cyber: { glowA: "#67E8F9", glowB: "#A5B4FC", traceA: "#0891B2", traceB: "#6366F1", hudInk: "#0E7490" },
+  },
+  // Official @TheEngineer Thumbnail Design System Themes (A / B / C / D)
+  thumb_business: {
+    bg: "#FFF0E5",
+    patternColor: "#F6C7A9",
+    opacity: 0.24,
+    pattern: "grid",
+    cyber: { glowA: "#F6C7A9", glowB: "#FDBA74", traceA: "#D94B0B", traceB: "#F6C7A9", hudInk: "#101A30" },
+  },
+  thumb_engineering: {
+    bg: "#D9F8EF",
+    patternColor: "#9BE3D5",
+    opacity: 0.25,
+    pattern: "grid",
+    cyber: { glowA: "#9BE3D5", glowB: "#A7F3D0", traceA: "#008568", traceB: "#9BE3D5", hudInk: "#101A30" },
+  },
+  thumb_future: {
+    bg: "#E3F4FD",
+    bgGradient: "linear-gradient(135deg, #E3F4FD 0%, #E8E9FB 100%)",
+    patternColor: "#BDE4F8",
+    opacity: 0.25,
+    pattern: "grid",
+    cyber: { glowA: "#BDE4F8", glowB: "#C7D2FE", traceA: "#0077B6", traceB: "#BDE4F8", hudInk: "#101A30" },
+  },
+  thumb_history: {
+    bg: "#EDE6FB",
+    bgGradient: "linear-gradient(135deg, #EDE6FB 0%, #F6E3F0 100%)",
+    patternColor: "#D9CCF7",
+    opacity: 0.25,
+    pattern: "grid",
+    cyber: { glowA: "#D9CCF7", glowB: "#F4B6D2", traceA: "#6D28D9", traceB: "#F4B6D2", hudInk: "#101A30" },
   },
 };
 
@@ -166,7 +202,13 @@ export const ParallaxStage: React.FC<ParallaxStageProps> = ({
   const midExitScale = 1 - exitProgress * 0.04;
 
   return (
-    <AbsoluteFill style={{ backgroundColor: resolvedBg, overflow: "hidden" }}>
+    <AbsoluteFill
+      style={{
+        backgroundColor: resolvedBg,
+        background: themeStyle.bgGradient ?? resolvedBg,
+        overflow: "hidden",
+      }}
+    >
       <AbsoluteFill
         style={{
           transform: `translate(${basePanX * 0.35 + shakeX * 0.3}px, ${

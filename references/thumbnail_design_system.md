@@ -179,8 +179,9 @@ Pertahankan pixel-art mascot sebagai signature visual `@TheEngineer`.
 ## 7. THUMBNAIL COMPOSITION
 
 Format:
-- **16:9 (`1280 × 720 px`)** untuk YouTube thumbnail standar.
 - **9:16 (`1080 × 1920 px`)** untuk Shorts/Reels/cover vertikal. Susun dari atas ke bawah: pill label, headline, banner subjudul, deskripsi, area visual (polaroid/cutout), maskot.
+- **3:4 (`1080 × 1440 px`)** untuk **TikTok / Instagram Cover Grid 3:4** (wajib digenerate bersamaan dengan versi 9:16 setiap produksi video). Susun padat-proporsional di dalam kanvas `1080×1440`: headline editorial (`scale: 0.90`, `y ≈ 365`) di bagian atas, 5 polaroid/cutout (`scale: 0.88–0.90`) tersusun radial di kiri–tengah–kanan (`y ≈ 885–1235`) mengelilingi maskot `@TheEngineer` di tengah bawah (`x ≈ 540, y ≈ 1205`).
+- **16:9 (`1280 × 720 px`)** untuk YouTube thumbnail standar.
 
 Eksplorasi komposisi: Hero-centric, Split-screen comparison, Before vs After, Dramatic close-up, Large typography + hero visual, Editorial magazine layout, Dynamic diagonal composition. Pilih berdasarkan cerita, pastikan tetap terbaca jelas di layar smartphone kecil.
 

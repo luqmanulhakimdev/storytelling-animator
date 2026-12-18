@@ -238,9 +238,10 @@ export const ParallaxStage: React.FC<ParallaxStageProps> = ({
         </svg>
         {themeStyle.cyber && (
           <svg
-            width="1080"
-            height="1920"
+            width="100%"
+            height="100%"
             viewBox="0 0 1080 1920"
+            preserveAspectRatio="none"
             style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
           >
             <defs>
@@ -325,9 +326,10 @@ export const ParallaxStage: React.FC<ParallaxStageProps> = ({
         )}
         {bgEffect === "growth_bars" && (
           <svg
-            width="1080"
-            height="1920"
+            width="100%"
+            height="100%"
             viewBox="0 0 1080 1920"
+            preserveAspectRatio="none"
             style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
           >
             {[
@@ -375,9 +377,10 @@ export const ParallaxStage: React.FC<ParallaxStageProps> = ({
         )}
         {bgEffect === "circuit_pulse" && (
           <svg
-            width="1080"
-            height="1920"
+            width="100%"
+            height="100%"
             viewBox="0 0 1080 1920"
+            preserveAspectRatio="none"
             style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
           >
             <defs>
@@ -441,9 +444,10 @@ export const ParallaxStage: React.FC<ParallaxStageProps> = ({
         )}
         {bgEffect === "line_area_chart" && (
           <svg
-            width="1080"
-            height="1920"
+            width="100%"
+            height="100%"
             viewBox="0 0 1080 1920"
+            preserveAspectRatio="none"
             style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
           >
             <defs>
@@ -515,9 +519,10 @@ export const ParallaxStage: React.FC<ParallaxStageProps> = ({
         )}
         {bgEffect === "donut_chart" && (
           <svg
-            width="1080"
-            height="1920"
+            width="100%"
+            height="100%"
             viewBox="0 0 1080 1920"
+            preserveAspectRatio="none"
             style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
           >
             {/* Large translucent artistic Donut Chart centered cleanly behind content */}
@@ -559,9 +564,10 @@ export const ParallaxStage: React.FC<ParallaxStageProps> = ({
         )}
         {bgEffect === "pie_radar_chart" && (
           <svg
-            width="1080"
-            height="1920"
+            width="100%"
+            height="100%"
             viewBox="0 0 1080 1920"
+            preserveAspectRatio="none"
             style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
           >
             <g transform="translate(540, 1020)">

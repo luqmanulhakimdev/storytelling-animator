@@ -78,6 +78,7 @@ export interface ShowcaseCardProps {
   slides?: SliderDeckItem[];
   highlightIndex?: number;
   accentWord?: string;
+  scale?: number;
 }
 
 export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
@@ -101,6 +102,7 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
   slides = [],
   highlightIndex = 1,
   accentWord = "DETIK",
+  scale: baseScale = 1,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -196,6 +198,11 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
       const metaBadge = headerText || "✦ @TheEngineer · 130 Tahun Sinema";
       const promptText = lines[3] || "Buat adegan sinematik 4K, efek CGI + AI...";
       const sliderLabel = lines[4] || "VFX Speed · 10x";
+      const promptFooter = lines[5] || "+ AI Video · Sinematik";
+      const windowTitle = lines[6] || "▶ cinema_vfx.mp4";
+      const tick1 = lines[7] || "1895 B&W";
+      const tick2 = lines[8] || "1993 CGI";
+      const tick3 = lines[9] || "AI 4K";
 
       return (
         <div
@@ -318,7 +325,7 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
                 {promptText} <span style={{ color: accentColor }}>✦</span>
               </div>
               <div style={{ marginTop: 14, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span style={{ fontFamily: monoFont, fontSize: 17, color: "#64748B" }}>+ AI Video · Sinematik</span>
+                <span style={{ fontFamily: monoFont, fontSize: 17, color: "#64748B" }}>{promptFooter}</span>
                 <span
                   style={{
                     width: 34,
@@ -363,7 +370,7 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
                   justifyContent: "space-between",
                 }}
               >
-                <span>▶ cinema_vfx.mp4</span>
+                <span>{windowTitle}</span>
                 <span>◫ ×</span>
               </div>
               <div style={{ padding: "14px 16px", backgroundColor: "#F8FAFC" }}>
@@ -386,9 +393,9 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
                   />
                 </div>
                 <div style={{ marginTop: 8, display: "flex", justifyContent: "space-between", fontFamily: monoFont, fontSize: 14, color: "#64748B" }}>
-                  <span>1895 B&W</span>
-                  <span>1993 CGI</span>
-                  <span style={{ color: accentColor, fontWeight: 700 }}>AI 4K</span>
+                  <span>{tick1}</span>
+                  <span>{tick2}</span>
+                  <span style={{ color: accentColor, fontWeight: 700 }}>{tick3}</span>
                 </div>
               </div>
             </div>
@@ -2847,7 +2854,7 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
           left: x,
           top: y,
           opacity,
-          transform: `translate(-50%, -50%) translateY(${translateY}px) scale(${scale})`,
+          transform: `translate(-50%, -50%) translateY(${translateY}px) scale(${scale * baseScale})`,
           pointerEvents: "none",
         }}
       >

@@ -75,6 +75,7 @@ export interface StoryboardScene {
     slides?: SliderDeckItem[];
     highlightIndex?: number;
     accentWord?: string;
+    scale?: number;
   }>;
   characters?: Array<{
     id: string;
@@ -298,6 +299,7 @@ export const MainStory: React.FC<MainStoryProps> = ({
                           nodes={card.nodes}
                           slides={card.slides}
                           highlightIndex={card.highlightIndex}
+                          scale={card.scale}
                           accentWord={card.accentWord}
                           accentColor={storyboard.palette.accent}
                         />

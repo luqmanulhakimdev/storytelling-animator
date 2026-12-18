@@ -228,7 +228,9 @@ Semua opsi di atas otomatis menghasilkan `project/audio/voiceover.mp3`, `project
    ```bash
    npx remotion render src/index.ts MainStory out/final_story.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p
    ```
-3. **WAJIB generate `out/thumbnail.png` (`1080×1920` vertikal atau `1280×720` horizontal 16:9)** pada setiap produksi video (atau saat user meminta pembuatan/redesain thumbnail) dengan mengikuti panduan lengkap di **[references/thumbnail_design_system.md](references/thumbnail_design_system.md)** (*THEENGINEER THUMBNAIL DESIGN SYSTEM*):
+3. **WAJIB generate 2 ukuran thumbnail** pada setiap produksi video (atau saat user meminta pembuatan/redesain thumbnail) dengan mengikuti panduan lengkap di **[references/thumbnail_design_system.md](references/thumbnail_design_system.md)** (*THEENGINEER THUMBNAIL DESIGN SYSTEM*):
+   - **`out/thumbnail_<topik>.png` (`1080×1920`, rasio 9:16)** untuk Reels/Shorts/cover vertikal.
+   - **`out/thumbnail_<topik>_3x4.png` (`1080×1440`, rasio 3:4)** untuk **TikTok / Instagram Cover Grid 3:4** (gunakan `--props` dengan `"width": 1080, "height": 1440`, otomatis dibaca oleh `calculateMetadata` di `Root.tsx`).
    - **Wajib baca `references/thumbnail_design_system.md`** sebelum mendesain thumbnail agar mematuhi 100% Brand Identity, Visual Hierarchy, Creative Thinking Process (6 langkah), dan Quality Control.
    - **Shared Tokens:** Typography/outline/shadow navy `#101A30`, card/polaroid `#FFFFFF`, tape `#F5DC5A`, teks banner `#FFFFFF`, maskot pixel-art warna asli (jangan di-tint).
    - **Pilih TEPAT 1 Color Theme sesuai kategori konten** (dilarang mencampur primary accent antar-tema):

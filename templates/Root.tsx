@@ -1,6 +1,6 @@
 import React from "react";
 import { Composition } from "remotion";
-import { MainStory } from "./MainStory";
+import { MainStory, MainStoryProps } from "./MainStory";
 import storyboardData from "../../project/storyboard.json";
 
 const fps = storyboardData.fps ?? 60;
@@ -20,6 +20,15 @@ export const RemotionRoot: React.FC = () => {
         fps={fps}
         width={storyboardData.width ?? 1080}
         height={storyboardData.height ?? 1920}
+        calculateMetadata={({ props }: { props: MainStoryProps }) => {
+          const sb = props?.storyboard;
+          return {
+            width: sb?.width ?? storyboardData.width ?? 1080,
+            height: sb?.height ?? storyboardData.height ?? 1920,
+            fps: sb?.fps ?? fps,
+            durationInFrames: sb?.totalFrames ?? totalFrames,
+          };
+        }}
       />
     </>
   );

@@ -181,6 +181,22 @@ Pertahankan pixel-art mascot sebagai signature visual `@TheEngineer`.
 Format:
 - **9:16 (`1080 × 1920 px`)** untuk Shorts/Reels/cover vertikal. Susun dari atas ke bawah: pill label, headline, banner subjudul, deskripsi, area visual (polaroid/cutout), maskot.
 - **3:4 (`1080 × 1440 px`)** untuk **TikTok / Instagram Cover Grid 3:4** (wajib digenerate bersamaan dengan versi 9:16 setiap produksi video). Susun padat-proporsional di dalam kanvas `1080×1440`: headline editorial (`scale: 0.90`, `y ≈ 365`) di bagian atas, 5 polaroid/cutout (`scale: 0.88–0.90`) tersusun radial di kiri–tengah–kanan (`y ≈ 885–1235`) mengelilingi maskot `@TheEngineer` di tengah bawah (`x ≈ 540, y ≈ 1205`).
+- **GAYA JUDUL WAJIB (`editorial_collage_cover`):** Untuk semua thumbnail `@TheEngineer` (9:16 maupun 3:4), **SELALU gunakan desain header Editorial Serif Signature**: pil hitam atas `✦ @TheEngineer · [Kategori]`, headline *Playfair Display Serif* dengan 1 frasa *Italic* berwarna primary accent + sparkle `✦`, dan subjudul *Italic Serif* 2 baris. (Gunakan `calloutLeft: "none"` jika ingin memasangkan header ini dengan board infografis neo-brutalist di bawahnya.)
+- **WAJIB Variasi Widget Atas (`editorial_collage_cover` via `calloutLeft` & `calloutRight`):** JANGAN memakai kombinasi `prompt_box + media_player` terus-menerus! Pilih 2 kombinasi berbeda yang paling cocok dengan topik dari **8 widget tersedia**:
+  1. `prompt_box` (kotak prompt AI modern)
+  2. `media_player` (jendela retro media player + slider)
+  3. `newspaper` (guntingan koran *THE ENGINEER DAILY* dengan headline serif)
+  4. `notification` (kartu notifikasi alert sistem *"BARU SAJA"*)
+  5. `card_list` (daftar 3 poin checklist rapi)
+  6. `stacked_pages` (3 halaman dokumen bertumpuk miring dengan tab file)
+  7. `rank_bars` (bar peringkat Top 3 horizontal)
+  8. `tile_row` (3 kotak/tile berjajar horizontal untuk angka/era/fitur)
+- **WAJIB Variasi Bentuk Frame Asset Sekitar Maskot (`AnimatedProp` `frameStyle`):** Jangan semuanya `polaroid`! Kombinasikan 3–5 bentuk berbeda dari **10 frame tersedia**: `browser_window` (jendela browser 3 titik), `filmstrip` (rol film sinema), `ticket_stub` (kartu tiket arsip bergaris putus), `stacked_photo` (foto 3 lapis bertumpuk), `news_clipping` (guntingan koran krem serif), `cutout` (die-cut `rembg`), `tape`, `polaroid`, `sticker`, `circle`.
+- **4 Board Infografis Neo-Brutalist untuk Thumbnail (`ShowcaseCard` — pasangan alternatif selain `editorial_collage_cover`):**
+  1. `thumb_numbered_list`: Daftar bernomor `1..5` dengan badge miring (`LEVEL UP ↑` / `CONTEKAN`) dan panah `→` ke tag warna (cocok untuk panduan, perbandingan, atau ringkasan poin).
+  2. `thumb_bento_grid`: Grid `3×2` berisi 6 kartu bernomor dengan banner gelap mengambang di atas (cocok untuk ekosistem, arsitektur, atau kumpulan alat/fitur).
+  3. `thumb_hub_spokes`: Hub sentral besar tersambung garis putus-putus ke 5 kartu satelit bernomor di sekelilingnya (cocok untuk pilar teknologi, integrasi, atau 5 fase sejarah).
+  4. `thumb_compare_cards`: 3 kartu miring berjajar dihubungkan tanda `=` aksen (cocok untuk perbandingan 3 tahap/peran/generasi).
 - **16:9 (`1280 × 720 px`)** untuk YouTube thumbnail standar.
 
 Eksplorasi komposisi: Hero-centric, Split-screen comparison, Before vs After, Dramatic close-up, Large typography + hero visual, Editorial magazine layout, Dynamic diagonal composition. Pilih berdasarkan cerita, pastikan tetap terbaca jelas di layar smartphone kecil.

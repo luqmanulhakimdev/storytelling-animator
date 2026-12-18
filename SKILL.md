@@ -108,7 +108,13 @@ Skill ini mengotomatiskan pembuatan video animasi storytelling vertikal (9:16) b
    - **Kartu (`cards[].type`):**
      - `comment_hook`: kartu komentar gelap + badge jawaban (`calloutRight`).
      - `terminal`: jendela terminal gelap (`title` = perintah ketik `> ...`, `lines` = output, `headerText` = judul bar).
-     - `doc_card`: kartu putih berborder (`headerText`, `title`, `subtitle`, `lines`, `calloutLeft`, `calloutRight`, `stepBadge`).
+     - `doc_card`: kartu editorial putih berborder (`headerText`, `title` memakai **Editorial Serif + Italic `accentWord`**, `subtitle` *Italic Serif*, `lines`, `calloutLeft`, `calloutRight`, `stepBadge`).
+     - `card_3d_showcase`: kartu perspektif 3D miring dengan kilau kaca & judul **Editorial Serif + Italic `accentWord`** + badge callout kanan (`calloutRight`).
+     - `thumb_numbered_list`: **Neo-Brutalist Numbered List / Contekan** (daftar `1..5` dengan badge miring `LEVEL UP ↑` + panah `→` ke tag warna — sangat efektif untuk scene perbandingan, fakta cepat, atau langkah-langkah di video!).
+     - `thumb_bento_grid`: **Neo-Brutalist 6-Tile Bento Grid** (grid `3×2` bernomor dengan banner gelap mengambang di atas — ideal untuk scene ekosistem, komponen, atau arsitektur).
+     - `thumb_hub_spokes`: **Neo-Brutalist Central Hub + 5 Satellites** (hub sentral tersambung garis putus-putus ke 5 kartu bernomor — ideal untuk menjelaskan 5 pilar teknologi/sejarah dalam 1 scene).
+     - `thumb_compare_cards`: **3 Side-by-Side Linked Cards** (3 kartu miring berjajar dihubungkan tanda `=` aksen — ideal untuk perbandingan 3 era/peran/generasi).
+     - `editorial_collage_cover`: header **Editorial Serif Signature** + 2 widget variatif (`newspaper`, `notification`, `card_list`, `stacked_pages`, `rank_bars`, `tile_row`, `prompt_box`, `media_player`).
      - `checklist`: daftar item (`lines` diawali `[✓] ` atau `[X] ` untuk dicoret).
      - `stat_card`: angka statistik animasi hitung naik (`value`, `suffix`, `title`).
      - `hub_diagram`: diagram pohon modern — kartu dokumen berlipat di atas (`title`, `subtitle`) dengan garis putus-putus + titik kuning animasi mengalir ke 2–4 tile ikon squircle di bawah (`nodes: [{ label, imageSrc, checked }]`).
@@ -135,8 +141,14 @@ Skill ini mengotomatiskan pembuatan video animasi storytelling vertikal (9:16) b
      - `leaderTarget`: `{ x, y }` (garis putus-putus otomatis putih pada latar `dark`/`sage`, hitam pada latar terang/pastel).
    - **Posisi Writing (`captionPosition`):** `"top"` (kiri-atas di bawah TopBar), `"middle"` (tengah rapi di antara kartu atas `y: 550` dan maskot bawah `y: 1490`), atau `"bottom"` (kiri-bawah di atas safe zone UI).
    - **Efek Background (`bgEffect`):** `"none"` (default), `"growth_bars"` (grafik bar raksasa + garis tren naik animasi di belakang papan, cocok untuk scene valuasi/pertumbuhan), atau `"circuit_pulse"` (jalur sirkuit PCB menyala dengan pulsa data mengalir + via pads, cocok untuk topik hardware/komputer/AI/penutup tech).
-   - **Foto Tokoh / Logo / Gambar (`props[].type: "custom_image"`):** Mendukung 4 gaya bingkai artistik lewat `frameStyle`:
-     - `"polaroid"` (default): kartu Polaroid putih berborder tebal (`imageSrc: "images/nama.jpg"`, `label: "Nama Tokoh"`).
+   - **Foto Tokoh / Logo / Gambar (`props[].type: "custom_image"`):** Mendukung **10 gaya bingkai artistik** lewat `frameStyle` (WAJIB variasikan antar-scene agar tidak monoton!):
+     - `"browser_window"`: bingkai jendela browser macOS 3 titik + nama file di header (cocok untuk UI, software, chip, kode).
+     - `"filmstrip"`: bingkai rol film sinema klasik berlubang *sprocket* (cocok untuk sejarah film, adegan sinematik, video).
+     - `"ticket_stub"`: kartu tiket arsip bergaris putus-putus + label `NO.01` (cocok untuk fakta kunci, perbandingan, artefak).
+     - `"stacked_photo"`: foto 3 lapis kartu bertumpuk (kuning + abu-abu + putih) untuk efek koleksi/momen penting.
+     - `"news_clipping"`: guntingan koran arsip harian krem (`ARSIP HARIAN · @THEENGINEER`) dengan caption serif italic.
+     - `"cutout"`: stiker *die-cut* transparan (`rembg` via `scripts/make_cutout.py`) tanpa kotak bingkai — ideal untuk objek hero/hardware.
+     - `"polaroid"`: kartu Polaroid putih berborder tebal (`imageSrc: "images/nama.jpg"`, `label: "Nama Tokoh"`).
      - `"tape"`: kartu Polaroid dengan aksen **selotip washi kuning** di atasnya (nuansa scrapbook/notebook).
      - `"sticker"`: potongan stiker bulat-tebal (*die-cut sticker*) dengan pil label hitam — sangat cocok untuk logo brand (Apple, Google, Nvidia, dll.).
      - `"circle"`: bingkai lingkaran berborder tebal + pil nama di bawah — sangat estetik untuk foto tokoh/founder agar variatif.
@@ -238,6 +250,6 @@ Semua opsi di atas otomatis menghasilkan `project/audio/voiceover.mp3`, `project
      - **Tema B — Computer History & Engineering (`theme: "thumb_engineering"`):** BG `#D9F8EF`, Primary `#008568`, Secondary `#9BE3D5` (sejarah komputer, hardware, microchip, arsitektur sistem).
      - **Tema C — Tech News & Future Tech (`theme: "thumb_future"`):** BG gradient `#E3F4FD → #E8E9FB`, Primary `#0077B6`, Secondary `#BDE4F8` (robotika, AI, tren masa depan + siluet blueprint/schematic).
      - **Tema D — Tech History & Evolution (`theme: "thumb_history"`):** BG gradient `#EDE6FB → #F6E3F0`, Primary `#6D28D9`, Secondary `#D9CCF7`, Tertiary `#F4B6D2` (asal-usul, then-vs-now, evolusi kawasan/era seperti Silicon Valley).
-   - **Struktur Cover Vertikal (`hideTopBar: true`, `captions: []`):** Pill `"⚡ @TheEngineer · [KATEGORI]"` → Headline UPPERCASE singkat 3–7 kata (`#101A30`) → Banner subjudul miring (`primary accent`, teks putih) → Deskripsi Space Mono maks 2 baris → Area visual (polaroid rotasi `-4°..+4°` / *die-cut cutout* `rembg` dengan tape `#F5DC5A` opsional) → Maskot pixel-art di pojok kanan bawah.
+   - **WAJIB Gaya Judul Standar (`editorial_collage_cover`):** SELALU gunakan desain header **Editorial Serif Signature** untuk semua thumbnail — pil gelap atas (`✦ @TheEngineer · [Kategori]`), judul besar *Playfair Display Serif* dengan 1 frasa inti *Italic* berwarna primary accent + ikon sparkle `✦`, serta subjudul 2 baris *Italic Serif* tepat di bawahnya. Di bawah header, variasikan kontennya menggunakan 2 widget berbeda (`newspaper`, `notification`, `card_list`, `stacked_pages`, `rank_bars`, `tile_row`, `prompt_box`, `media_player`) + kolase frame variatif sekitar maskot, ATAU set `calloutLeft: "none"` untuk memasangkannya dengan 4 board infografis neo-brutalist (`thumb_numbered_list`, `thumb_bento_grid`, `thumb_hub_spokes`, `thumb_compare_cards`).
    - Saat diminta membuat thumbnail, berikan ringkasan konsep (Creative concept, Headline, Color theme + alasan, Layout) **dan langsung render desain finalnya (`PNG`)**.
 4. Laporkan lokasi file `out/final_story.mp4`, `out/thumbnail.png`, durasi total, dan ringkasan scene ke user.

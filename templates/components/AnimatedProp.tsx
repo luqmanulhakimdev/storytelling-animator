@@ -46,7 +46,17 @@ export type PropType =
   | "custom_image";
 
 export type PropEntrance = "pop" | "slide_up" | "slide_left" | "drop";
-export type ImageFrameStyle = "polaroid" | "tape" | "sticker" | "circle" | "cutout";
+export type ImageFrameStyle =
+  | "polaroid"
+  | "tape"
+  | "sticker"
+  | "circle"
+  | "cutout"
+  | "browser_window"
+  | "filmstrip"
+  | "ticket_stub"
+  | "stacked_photo"
+  | "news_clipping";
 
 export interface AnimatedPropProps {
   type: PropType;
@@ -551,6 +561,322 @@ export const AnimatedProp: React.FC<AnimatedPropProps> = ({
                   fontWeight: 900,
                   padding: "4px 14px",
                   borderRadius: 999,
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {label}
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      if (frameStyle === "browser_window") {
+        return (
+          <div
+            style={{
+              backgroundColor: "#FFFFFF",
+              border: "3.5px solid #101A30",
+              borderRadius: 18,
+              overflow: "hidden",
+              boxShadow: "6px 7px 0px #101A30",
+              width: 285,
+            }}
+          >
+            <div
+              style={{
+                backgroundColor: "#101A30",
+                padding: "8px 12px",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}
+            >
+              <div style={{ display: "flex", gap: 6 }}>
+                <span style={{ width: 10, height: 10, borderRadius: "50%", backgroundColor: "#F87171" }} />
+                <span style={{ width: 10, height: 10, borderRadius: "50%", backgroundColor: "#FBBF24" }} />
+                <span style={{ width: 10, height: 10, borderRadius: "50%", backgroundColor: "#34D399" }} />
+              </div>
+              <span
+                style={{
+                  color: "#E2E8F0",
+                  fontFamily: montserratFont,
+                  fontSize: 13,
+                  fontWeight: 700,
+                  maxWidth: 180,
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {label && label !== "STAT" ? label : "preview.png"}
+              </span>
+            </div>
+            <div style={{ padding: 8, backgroundColor: "#F8FAFC" }}>
+              <Img
+                src={resolvedSrc}
+                style={{
+                  width: 263,
+                  height: 192,
+                  objectFit: "cover",
+                  objectPosition: "center 25%",
+                  borderRadius: 10,
+                  display: "block",
+                }}
+              />
+            </div>
+          </div>
+        );
+      }
+
+      if (frameStyle === "filmstrip") {
+        return (
+          <div
+            style={{
+              backgroundColor: "#18181B",
+              border: "3.5px solid #09090B",
+              borderRadius: 14,
+              padding: "10px 12px",
+              boxShadow: "6px 8px 0px rgba(16,26,48,0.85)",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 8,
+            }}
+          >
+            <div style={{ width: 265, display: "flex", justifyContent: "space-between", padding: "0 4px" }}>
+              {[0, 1, 2, 3, 4, 5, 6].map((h) => (
+                <span key={`ft-${h}`} style={{ width: 18, height: 11, borderRadius: 3, backgroundColor: "#F8FAFC" }} />
+              ))}
+            </div>
+            <Img
+              src={resolvedSrc}
+              style={{
+                width: 265,
+                height: 185,
+                objectFit: "cover",
+                objectPosition: "center 25%",
+                borderRadius: 6,
+                border: "2px solid #3F3F46",
+              }}
+            />
+            <div style={{ width: 265, display: "flex", justifyContent: "space-between", padding: "0 4px" }}>
+              {[0, 1, 2, 3, 4, 5, 6].map((h) => (
+                <span key={`fb-${h}`} style={{ width: 18, height: 11, borderRadius: 3, backgroundColor: "#F8FAFC" }} />
+              ))}
+            </div>
+            {label && label !== "STAT" && (
+              <div
+                style={{
+                  color: "#F5DC5A",
+                  fontFamily: montserratFont,
+                  fontSize: 16,
+                  fontWeight: 900,
+                  letterSpacing: "0.04em",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {label}
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      if (frameStyle === "ticket_stub") {
+        return (
+          <div
+            style={{
+              position: "relative",
+              backgroundColor: "#FFFDF5",
+              border: "3.5px solid #101A30",
+              borderRadius: 18,
+              padding: "10px 12px 12px",
+              boxShadow: "6px 7px 0px #101A30",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              width: 290,
+            }}
+          >
+            <Img
+              src={resolvedSrc}
+              style={{
+                width: 262,
+                height: 188,
+                objectFit: "cover",
+                objectPosition: "center 25%",
+                borderRadius: 10,
+                border: "2px solid rgba(16,26,48,0.15)",
+              }}
+            />
+            <div
+              style={{
+                width: "100%",
+                borderTop: "2.5px dashed #101A30",
+                margin: "10px 0 8px",
+              }}
+            />
+            <div
+              style={{
+                width: "100%",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                padding: "0 4px",
+              }}
+            >
+              <span
+                style={{
+                  fontFamily: montserratFont,
+                  fontSize: 16,
+                  fontWeight: 900,
+                  color: "#101A30",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {label && label !== "STAT" ? label : "ARSIP"}
+              </span>
+              <span
+                style={{
+                  backgroundColor: "#F5DC5A",
+                  color: "#101A30",
+                  border: "2px solid #101A30",
+                  borderRadius: 6,
+                  padding: "2px 7px",
+                  fontFamily: montserratFont,
+                  fontSize: 12,
+                  fontWeight: 900,
+                }}
+              >
+                NO.01
+              </span>
+            </div>
+          </div>
+        );
+      }
+
+      if (frameStyle === "stacked_photo") {
+        return (
+          <div style={{ position: "relative", width: 292, height: 266 }}>
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                backgroundColor: "#F5DC5A",
+                border: "3.5px solid #101A30",
+                borderRadius: 20,
+                transform: "translate(10px, -8px) rotate(4.5deg)",
+              }}
+            />
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                backgroundColor: "#CBD5E1",
+                border: "3.5px solid #101A30",
+                borderRadius: 20,
+                transform: "translate(-7px, 6px) rotate(-3.5deg)",
+              }}
+            />
+            <div
+              style={{
+                position: "relative",
+                width: "100%",
+                height: "100%",
+                backgroundColor: "#FFFFFF",
+                border: "3.5px solid #101A30",
+                borderRadius: 20,
+                padding: "10px 10px 12px",
+                boxShadow: "0px 10px 24px rgba(16,26,48,0.18)",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}
+            >
+              <Img
+                src={resolvedSrc}
+                style={{
+                  width: 264,
+                  height: 196,
+                  objectFit: "cover",
+                  objectPosition: "center 25%",
+                  borderRadius: 12,
+                }}
+              />
+              {label && label !== "STAT" && (
+                <div
+                  style={{
+                    fontFamily: montserratFont,
+                    fontSize: 17,
+                    fontWeight: 900,
+                    color: "#101A30",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {label}
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      }
+
+      if (frameStyle === "news_clipping") {
+        return (
+          <div
+            style={{
+              backgroundColor: "#FAF7EE",
+              border: "3px solid #101A30",
+              borderRadius: 8,
+              padding: "10px 12px 12px",
+              boxShadow: "5px 6px 0px #101A30",
+              width: 288,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+            }}
+          >
+            <div
+              style={{
+                width: "100%",
+                display: "flex",
+                justifyContent: "space-between",
+                borderBottom: "2.5px double #101A30",
+                paddingBottom: 4,
+                marginBottom: 8,
+                fontFamily: montserratFont,
+                fontSize: 11,
+                fontWeight: 900,
+                color: "#101A30",
+                letterSpacing: "0.08em",
+              }}
+            >
+              <span>ARSIP HARIAN</span>
+              <span>@THEENGINEER</span>
+            </div>
+            <Img
+              src={resolvedSrc}
+              style={{
+                width: 260,
+                height: 185,
+                objectFit: "cover",
+                objectPosition: "center 25%",
+                borderRadius: 4,
+                border: "1.5px solid #101A30",
+              }}
+            />
+            {label && label !== "STAT" && (
+              <div
+                style={{
+                  marginTop: 8,
+                  fontFamily: "Georgia, serif",
+                  fontStyle: "italic",
+                  fontSize: 18,
+                  fontWeight: 700,
+                  color: "#101A30",
+                  textAlign: "center",
                   whiteSpace: "nowrap",
                 }}
               >

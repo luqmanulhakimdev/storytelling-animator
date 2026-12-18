@@ -41,7 +41,11 @@ export type ShowcaseCardType =
   | "mind_map"
   | "card_3d_showcase"
   | "world_route_map"
-  | "editorial_collage_cover";
+  | "editorial_collage_cover"
+  | "thumb_numbered_list"
+  | "thumb_bento_grid"
+  | "thumb_hub_spokes"
+  | "thumb_compare_cards";
 
 export interface HubNode {
   label?: string;
@@ -188,6 +192,553 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
   };
 
   const renderBody = () => {
+    if (type === "thumb_numbered_list") {
+      // Neo-Brutalist Numbered Feature List / Cheat Sheet (Ref 4 "LEVEL UP ↑" & Ref 7 "CONTEKAN PILIH MODEL")
+      // lines: ["LeftLabel -> RightTag", ...] or plain ["Item 1", "Item 2", ...]
+      const rowColors = ["#BAE6FD", "#FDE68A", "#FECDD3", "#BBF7D0", "#DDD6FE"];
+      const badgeLabel = calloutRight || "LEVEL UP ↑";
+      const rows = lines.length > 0 ? lines.slice(0, 5) : ["Item 1 -> Detail", "Item 2 -> Detail", "Item 3 -> Detail"];
+      return (
+        <div
+          style={{
+            width: Math.max(width, 840),
+            backgroundColor: "#FFFFFF",
+            borderRadius: 34,
+            padding: "30px 32px 26px",
+            border: "4px solid #101A30",
+            boxShadow: "0px 14px 36px rgba(16, 26, 48, 0.14), 0px 8px 0px #101A30",
+            display: "flex",
+            flexDirection: "column",
+            gap: 16,
+          }}
+        >
+          {/* Header row with icon + bold title + tilted accent badge */}
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 4 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+              <div
+                style={{
+                  width: 52,
+                  height: 52,
+                  borderRadius: 14,
+                  backgroundColor: accentColor,
+                  border: "3px solid #101A30",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: "#FFFFFF",
+                  fontSize: 28,
+                  fontWeight: 900,
+                }}
+              >
+                ✦
+              </div>
+              <span style={{ fontFamily: sansFont, fontSize: 34, fontWeight: 900, color: "#101A30", letterSpacing: "-0.02em" }}>
+                {title || "CONTEKAN RINGKAS"}
+              </span>
+            </div>
+            <div
+              style={{
+                backgroundColor: accentColor,
+                color: "#FFFFFF",
+                border: "3px solid #101A30",
+                boxShadow: "4px 5px 0px #101A30",
+                borderRadius: 999,
+                padding: "8px 22px",
+                fontFamily: sansFont,
+                fontSize: 22,
+                fontWeight: 900,
+                transform: "rotate(-3deg)",
+                letterSpacing: "0.04em",
+              }}
+            >
+              {badgeLabel}
+            </div>
+          </div>
+
+          {/* Numbered pill rows */}
+          <div style={{ display: "flex", flexDirection: "column", gap: 13 }}>
+            {rows.map((raw, idx) => {
+              const hasArrow = raw.includes("->");
+              const [leftPart, rightPart] = hasArrow ? raw.split("->").map((s) => s.trim()) : [raw, ""];
+              return (
+                <div
+                  key={`tnl-${idx}`}
+                  style={{
+                    backgroundColor: "#FFFFFF",
+                    border: "3px solid #101A30",
+                    boxShadow: "0px 5px 0px #101A30",
+                    borderRadius: 18,
+                    padding: "13px 18px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 14,
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+                    <span
+                      style={{
+                        width: 38,
+                        height: 38,
+                        borderRadius: "50%",
+                        backgroundColor: accentColor,
+                        border: "2.5px solid #101A30",
+                        color: "#FFFFFF",
+                        fontFamily: sansFont,
+                        fontSize: 21,
+                        fontWeight: 900,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        flexShrink: 0,
+                      }}
+                    >
+                      {idx + 1}
+                    </span>
+                    <span style={{ fontFamily: sansFont, fontSize: 26, fontWeight: 800, color: "#101A30" }}>
+                      {leftPart}
+                    </span>
+                  </div>
+                  {rightPart && (
+                    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                      <span style={{ color: accentColor, fontSize: 26, fontWeight: 900 }}>→</span>
+                      <span
+                        style={{
+                          backgroundColor: rowColors[idx % rowColors.length],
+                          border: "2.5px solid #101A30",
+                          borderRadius: 12,
+                          padding: "6px 16px",
+                          fontFamily: sansFont,
+                          fontSize: 21,
+                          fontWeight: 800,
+                          color: "#101A30",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {rightPart}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {subtitle && (
+            <div
+              style={{
+                marginTop: 4,
+                textAlign: "center",
+                fontFamily: monoFont,
+                fontSize: 20,
+                fontWeight: 700,
+                color: "#101A30",
+              }}
+            >
+              {subtitle}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    if (type === "thumb_bento_grid") {
+      // Neo-Brutalist 6-Tile Numbered Dashboard / Office Grid (Ref 5 "KANTOR CLAUDE")
+      // lines: up to 6 items ("Emoji|Label" or plain "Label")
+      const defaultGlyphs = ["⚡", "🧠", "🔒", "🚀", "⚙️", "🌐"];
+      const items = (lines.length > 0 ? lines : ["Modul 1", "Modul 2", "Modul 3", "Modul 4", "Modul 5", "Modul 6"]).slice(0, 6);
+      return (
+        <div
+          style={{
+            position: "relative",
+            width: Math.max(width, 840),
+            backgroundColor: "#F5F2EA",
+            borderRadius: 30,
+            border: "4px solid #101A30",
+            boxShadow: "0px 10px 0px #101A30",
+            padding: "46px 28px 34px",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+          }}
+        >
+          {/* Floating dark top banner */}
+          <div
+            style={{
+              position: "absolute",
+              top: -28,
+              backgroundColor: "#18181B",
+              color: "#FFFFFF",
+              border: "3.5px solid #101A30",
+              boxShadow: `5px 5px 0px ${accentColor}`,
+              borderRadius: 18,
+              padding: "10px 30px",
+              display: "flex",
+              alignItems: "center",
+              gap: 12,
+              fontFamily: sansFont,
+              fontSize: 28,
+              fontWeight: 900,
+              letterSpacing: "0.03em",
+            }}
+          >
+            <span style={{ color: accentColor }}>✦</span>
+            <span>{title || "ARSITEKTUR SISTEM"}</span>
+          </div>
+
+          <div
+            style={{
+              width: "100%",
+              display: "grid",
+              gridTemplateColumns: "repeat(3, 1fr)",
+              gap: 20,
+            }}
+          >
+            {items.map((raw, idx) => {
+              const parts = raw.includes("|") ? raw.split("|").map((s) => s.trim()) : [defaultGlyphs[idx % defaultGlyphs.length], raw];
+              return (
+                <div
+                  key={`tbg-${idx}`}
+                  style={{
+                    position: "relative",
+                    backgroundColor: "#FFFFFF",
+                    border: "3px solid #101A30",
+                    boxShadow: "0px 6px 0px #101A30",
+                    borderRadius: 20,
+                    padding: "24px 14px 18px",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 10,
+                    minHeight: 175,
+                  }}
+                >
+                  <span
+                    style={{
+                      position: "absolute",
+                      top: -12,
+                      left: -10,
+                      width: 34,
+                      height: 34,
+                      borderRadius: "50%",
+                      backgroundColor: accentColor,
+                      border: "2.5px solid #101A30",
+                      color: "#FFFFFF",
+                      fontFamily: sansFont,
+                      fontSize: 18,
+                      fontWeight: 900,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    {idx + 1}
+                  </span>
+                  <div style={{ fontSize: 46, lineHeight: 1 }}>{parts[0]}</div>
+                  <div
+                    style={{
+                      fontFamily: sansFont,
+                      fontSize: 21,
+                      fontWeight: 800,
+                      color: "#101A30",
+                      textAlign: "center",
+                      lineHeight: 1.2,
+                    }}
+                  >
+                    {parts[1]}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          {/* Bottom red/accent carpet doormat tab like Ref 5 */}
+          <div
+            style={{
+              position: "absolute",
+              bottom: 0,
+              width: 130,
+              height: 22,
+              backgroundColor: accentColor,
+              borderTop: "3px solid #101A30",
+              borderLeft: "3px solid #101A30",
+              borderRight: "3px solid #101A30",
+              borderTopLeftRadius: 10,
+              borderTopRightRadius: 10,
+            }}
+          />
+        </div>
+      );
+    }
+
+    if (type === "thumb_hub_spokes") {
+      // Neo-Brutalist Central Hub Connected to 5 Numbered Satellite Cards (Ref 3 & Ref 6)
+      // lines: up to 5 items ("Emoji|Label" or plain "Label")
+      const defaultGlyphs = ["⚡", "🪨", "🧭", "⚙️", "🛡️"];
+      const tileBgs = [accentColor, "#F5F2EA", "#BAE6FD", "#F5F2EA", accentColor];
+      const items = (lines.length > 0 ? lines : ["Pilar 1", "Pilar 2", "Pilar 3", "Pilar 4", "Pilar 5"]).slice(0, 5);
+      const positions = [
+        { x: 155, y: 120, rot: -4 },
+        { x: 705, y: 120, rot: 4 },
+        { x: 145, y: 365, rot: -3 },
+        { x: 715, y: 365, rot: 3 },
+        { x: 430, y: 525, rot: 0 },
+      ];
+      return (
+        <div
+          style={{
+            position: "relative",
+            width: 860,
+            height: 625,
+            backgroundColor: "#FFFFFF",
+            borderRadius: 34,
+            border: "4px solid #101A30",
+            boxShadow: "0px 14px 36px rgba(16, 26, 48, 0.14), 0px 8px 0px #101A30",
+            overflow: "hidden",
+          }}
+        >
+          {/* Dashed connector spokes from center (430, 265) to each satellite */}
+          <svg width="860" height="625" style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+            {items.map((_, idx) => {
+              const p = positions[idx];
+              return (
+                <g key={`spk-${idx}`}>
+                  <line
+                    x1={430}
+                    y1={265}
+                    x2={p.x}
+                    y2={p.y}
+                    stroke="#101A30"
+                    strokeWidth="9"
+                    strokeLinecap="round"
+                  />
+                  <line
+                    x1={430}
+                    y1={265}
+                    x2={p.x}
+                    y2={p.y}
+                    stroke={accentColor}
+                    strokeWidth="4"
+                    strokeDasharray="10 10"
+                    strokeLinecap="round"
+                  />
+                </g>
+              );
+            })}
+          </svg>
+
+          {/* Central Hub Card */}
+          <div
+            style={{
+              position: "absolute",
+              left: 430,
+              top: 265,
+              transform: "translate(-50%, -50%)",
+              width: 225,
+              height: 200,
+              backgroundColor: "#FFFFFF",
+              border: "4px solid #101A30",
+              boxShadow: "0px 8px 0px #101A30",
+              borderRadius: 26,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 10,
+              zIndex: 5,
+            }}
+          >
+            <div
+              style={{
+                width: 84,
+                height: 84,
+                borderRadius: 20,
+                backgroundColor: accentColor,
+                border: "3px solid #101A30",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                color: "#FFFFFF",
+                fontSize: 44,
+                fontWeight: 900,
+              }}
+            >
+              ✦
+            </div>
+            <div style={{ fontFamily: sansFont, fontSize: 24, fontWeight: 900, color: "#101A30", textAlign: "center", padding: "0 10px" }}>
+              {title || "CORE HUB"}
+            </div>
+          </div>
+
+          {/* 5 Numbered Satellite Tiles */}
+          {items.map((raw, idx) => {
+            const p = positions[idx];
+            const parts = raw.includes("|") ? raw.split("|").map((s) => s.trim()) : [defaultGlyphs[idx % defaultGlyphs.length], raw];
+            const isAccentBg = tileBgs[idx % tileBgs.length] === accentColor;
+            return (
+              <div
+                key={`sat-${idx}`}
+                style={{
+                  position: "absolute",
+                  left: p.x,
+                  top: p.y,
+                  transform: `translate(-50%, -50%) rotate(${p.rot}deg)`,
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: 6,
+                  zIndex: 4,
+                }}
+              >
+                <div
+                  style={{
+                    position: "relative",
+                    width: 128,
+                    height: 116,
+                    backgroundColor: tileBgs[idx % tileBgs.length],
+                    border: "3.5px solid #101A30",
+                    boxShadow: "0px 6px 0px #101A30",
+                    borderRadius: 22,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontSize: 48,
+                    color: isAccentBg ? "#FFFFFF" : "#101A30",
+                  }}
+                >
+                  <span
+                    style={{
+                      position: "absolute",
+                      top: -12,
+                      left: -12,
+                      width: 34,
+                      height: 34,
+                      borderRadius: "50%",
+                      backgroundColor: "#101A30",
+                      color: "#FFFFFF",
+                      fontFamily: sansFont,
+                      fontSize: 18,
+                      fontWeight: 900,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    {idx + 1}
+                  </span>
+                  <span>{parts[0]}</span>
+                </div>
+                <span
+                  style={{
+                    fontFamily: sansFont,
+                    fontSize: 20,
+                    fontWeight: 900,
+                    color: "#101A30",
+                    backgroundColor: "rgba(255,255,255,0.92)",
+                    padding: "2px 10px",
+                    borderRadius: 8,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  {parts[1]}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      );
+    }
+
+    if (type === "thumb_compare_cards") {
+      // 3 Side-by-Side Tinted Cards Linked by Accent Bars (Ref 2 & Ref 8)
+      // lines: 3 items ("Emoji|Label|Sub" or plain "Label")
+      const items = (lines.length > 0 ? lines : ["⚡|Tahap 1", "🧠|Tahap 2", "🚀|Tahap 3"]).slice(0, 3);
+      const rots = [-2.5, 0, 2.5];
+      return (
+        <div
+          style={{
+            width: Math.max(width, 860),
+            backgroundColor: "#FFFFFF",
+            borderRadius: 32,
+            border: "4px solid #101A30",
+            boxShadow: "0px 14px 36px rgba(16,26,48,0.12), 0px 8px 0px #101A30",
+            padding: "28px 26px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 14,
+          }}
+        >
+          {items.map((raw, idx) => {
+            const parts = raw.includes("|") ? raw.split("|").map((s) => s.trim()) : ["⚡", raw, ""];
+            return (
+              <React.Fragment key={`tcc-${idx}`}>
+                <div
+                  style={{
+                    flex: 1,
+                    backgroundColor: idx === 2 ? "#FEF3C7" : "#F8FAFC",
+                    border: "3.5px solid #101A30",
+                    boxShadow: "0px 7px 0px #101A30",
+                    borderRadius: 24,
+                    padding: "22px 16px",
+                    transform: `rotate(${rots[idx]}deg)`,
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    gap: 14,
+                    minHeight: 280,
+                    justifyContent: "space-between",
+                  }}
+                >
+                  <div
+                    style={{
+                      width: "100%",
+                      height: 110,
+                      borderRadius: 16,
+                      backgroundColor: idx === 2 ? accentColor : "#DBEAFE",
+                      border: "2.5px solid #101A30",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: 54,
+                    }}
+                  >
+                    {parts[0]}
+                  </div>
+                  <div
+                    style={{
+                      backgroundColor: "#FFFFFF",
+                      border: "2.5px solid #101A30",
+                      borderRadius: 999,
+                      padding: "6px 18px",
+                      fontFamily: sansFont,
+                      fontSize: 22,
+                      fontWeight: 900,
+                      color: "#101A30",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {parts[1]}
+                  </div>
+                  {parts[2] && (
+                    <div style={{ fontFamily: monoFont, fontSize: 15, fontWeight: 700, color: "#475569", textAlign: "center" }}>
+                      {parts[2]}
+                    </div>
+                  )}
+                </div>
+                {idx < items.length - 1 && (
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8, flexShrink: 0 }}>
+                    <span style={{ width: 28, height: 9, borderRadius: 4, backgroundColor: accentColor, border: "2px solid #101A30" }} />
+                    <span style={{ width: 28, height: 9, borderRadius: 4, backgroundColor: accentColor, border: "2px solid #101A30" }} />
+                  </div>
+                )}
+              </React.Fragment>
+            );
+          })}
+        </div>
+      );
+    }
+
     if (type === "editorial_collage_cover") {
       // Viral Tech-Editorial Cover (Mixed Serif/Italic + Bold Sans top headline + subtitle,
       // designed to pair with mascot at bottom-center surrounded radially by story artifacts!)
@@ -297,7 +848,8 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
             </div>
           )}
 
-          {/* Tactile Modern AI Video Prompt Box & Retro Media Player UI strip hovering mid-upper */}
+          {/* Varied Tactile Editorial Widgets Strip (8 styles via calloutLeft / calloutRight; set calloutLeft="none" for header-only) */}
+          {calloutLeft !== "none" && (
           <div
             style={{
               marginTop: 42,
@@ -306,100 +858,489 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
               justifyContent: "space-between",
               alignItems: "center",
               padding: "0 14px",
+              gap: 24,
             }}
           >
-            {/* Floating AI Video Prompt Box (like Ref 4 & 5) */}
-            <div
-              style={{
-                width: 470,
-                backgroundColor: "#FFFFFF",
-                borderRadius: 22,
-                padding: "18px 22px",
-                boxShadow: "0px 16px 36px rgba(16, 26, 48, 0.11)",
-                border: "1.5px solid rgba(16, 26, 48, 0.08)",
-                transform: "rotate(-2.5deg)",
-                textAlign: "left",
-              }}
-            >
-              <div style={{ fontFamily: sansFont, fontSize: 22, fontWeight: 700, color: "#1E293B", lineHeight: 1.3 }}>
-                {promptText} <span style={{ color: accentColor }}>✦</span>
-              </div>
-              <div style={{ marginTop: 14, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span style={{ fontFamily: monoFont, fontSize: 17, color: "#64748B" }}>{promptFooter}</span>
-                <span
-                  style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: "50%",
-                    backgroundColor: accentColor,
-                    color: "#FFFFFF",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    fontSize: 18,
-                    fontWeight: 800,
-                  }}
-                >
-                  ↑
-                </span>
-              </div>
-            </div>
+            {(() => {
+              const leftKind = (calloutLeft || "prompt_box").toLowerCase();
+              const rightKind = (calloutRight || "media_player").toLowerCase();
+              const leftItems = promptFooter.includes("|")
+                ? promptFooter.split("|").map((s) => s.trim())
+                : [tick1, tick2, tick3];
+              const rightItems = [tick1, tick2, tick3];
 
-            {/* Retro-Modern Media Player / VFX Timeline Widget */}
-            <div
-              style={{
-                width: 380,
-                backgroundColor: "#FFFFFF",
-                borderRadius: 18,
-                overflow: "hidden",
-                boxShadow: "0px 16px 36px rgba(16, 26, 48, 0.12)",
-                border: "2px solid #101A30",
-                transform: "rotate(3deg)",
-                textAlign: "left",
-              }}
-            >
-              <div
-                style={{
-                  backgroundColor: "#1D4ED8",
-                  color: "#FFFFFF",
-                  padding: "7px 14px",
-                  fontFamily: monoFont,
-                  fontSize: 16,
-                  fontWeight: 700,
-                  display: "flex",
-                  justifyContent: "space-between",
-                }}
-              >
-                <span>{windowTitle}</span>
-                <span>◫ ×</span>
-              </div>
-              <div style={{ padding: "14px 16px", backgroundColor: "#F8FAFC" }}>
-                <div style={{ fontFamily: monoFont, fontSize: 16, fontWeight: 700, color: "#334155", marginBottom: 10 }}>
-                  {sliderLabel}
-                </div>
-                <div style={{ position: "relative", height: 8, backgroundColor: "#E2E8F0", borderRadius: 999 }}>
-                  <div style={{ width: "78%", height: "100%", backgroundColor: accentColor, borderRadius: 999 }} />
+              const renderWidget = (kind: string, isLeft: boolean) => {
+                const rot = isLeft ? "-2.5deg" : "2.8deg";
+                const mainText = isLeft ? promptText : sliderLabel;
+                const subText = isLeft ? promptFooter : windowTitle;
+                const items = isLeft ? leftItems : rightItems;
+
+                if (kind === "newspaper") {
+                  return (
+                    <div
+                      style={{
+                        width: 440,
+                        backgroundColor: "#FAF7EE",
+                        borderRadius: 10,
+                        padding: "14px 18px",
+                        border: "2.5px solid #101A30",
+                        boxShadow: "5px 6px 0px #101A30",
+                        transform: `rotate(${rot})`,
+                        textAlign: "left",
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          borderBottom: "3px double #101A30",
+                          paddingBottom: 6,
+                          marginBottom: 8,
+                          fontFamily: monoFont,
+                          fontSize: 13,
+                          fontWeight: 700,
+                          color: "#101A30",
+                          letterSpacing: "0.08em",
+                        }}
+                      >
+                        <span>THE ENGINEER DAILY</span>
+                        <span style={{ color: accentColor }}>EDISI KHUSUS</span>
+                      </div>
+                      <div
+                        style={{
+                          fontFamily: serifFont,
+                          fontSize: 23,
+                          fontWeight: 800,
+                          color: "#101A30",
+                          lineHeight: 1.18,
+                          marginBottom: 8,
+                        }}
+                      >
+                        {mainText}
+                      </div>
+                      <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+                        <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 5 }}>
+                          <div style={{ height: 5, width: "92%", backgroundColor: "rgba(16,26,48,0.18)", borderRadius: 2 }} />
+                          <div style={{ height: 5, width: "76%", backgroundColor: "rgba(16,26,48,0.14)", borderRadius: 2 }} />
+                        </div>
+                        <span
+                          style={{
+                            fontFamily: monoFont,
+                            fontSize: 13,
+                            fontWeight: 700,
+                            backgroundColor: accentColor,
+                            color: "#FFFFFF",
+                            padding: "4px 10px",
+                            borderRadius: 6,
+                          }}
+                        >
+                          {subText.replace(/^\+\s*/, "")}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                }
+
+                if (kind === "notification") {
+                  return (
+                    <div
+                      style={{
+                        width: 445,
+                        backgroundColor: "rgba(255,255,255,0.96)",
+                        borderRadius: 22,
+                        padding: "16px 20px",
+                        border: "2.5px solid #101A30",
+                        boxShadow: "0px 16px 34px rgba(16, 26, 48, 0.14)",
+                        transform: `rotate(${rot})`,
+                        textAlign: "left",
+                        display: "flex",
+                        alignItems: "flex-start",
+                        gap: 14,
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: 46,
+                          height: 46,
+                          borderRadius: 14,
+                          backgroundColor: accentColor,
+                          color: "#FFFFFF",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          fontSize: 22,
+                          fontWeight: 800,
+                          flexShrink: 0,
+                          boxShadow: "0px 4px 10px rgba(0,0,0,0.15)",
+                        }}
+                      >
+                        !
+                      </div>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
+                          <span style={{ fontFamily: monoFont, fontSize: 14, fontWeight: 700, color: accentColor, letterSpacing: "0.04em" }}>
+                            {subText.replace(/^[+▶]\s*/, "")}
+                          </span>
+                          <span style={{ fontFamily: monoFont, fontSize: 12, color: "#64748B" }}>BARU SAJA</span>
+                        </div>
+                        <div style={{ fontFamily: sansFont, fontSize: 20, fontWeight: 800, color: "#101A30", lineHeight: 1.25 }}>
+                          {mainText}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                }
+
+                if (kind === "card_list") {
+                  return (
+                    <div
+                      style={{
+                        width: 420,
+                        backgroundColor: "#FFFFFF",
+                        borderRadius: 20,
+                        padding: "16px 20px",
+                        border: "2.5px solid #101A30",
+                        boxShadow: "5px 6px 0px #101A30",
+                        transform: `rotate(${rot})`,
+                        textAlign: "left",
+                      }}
+                    >
+                      <div style={{ fontFamily: monoFont, fontSize: 15, fontWeight: 700, color: accentColor, marginBottom: 10 }}>
+                        {mainText}
+                      </div>
+                      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                        {items.slice(0, 3).map((item, idx) => (
+                          <div
+                            key={`cl-${idx}`}
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 10,
+                              backgroundColor: "#F8FAFC",
+                              padding: "6px 10px",
+                              borderRadius: 10,
+                              border: "1.5px solid rgba(16,26,48,0.1)",
+                            }}
+                          >
+                            <span
+                              style={{
+                                width: 22,
+                                height: 22,
+                                borderRadius: 6,
+                                backgroundColor: idx === 2 ? accentColor : "#101A30",
+                                color: "#FFFFFF",
+                                display: "inline-flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                fontSize: 13,
+                                fontWeight: 800,
+                              }}
+                            >
+                              ✓
+                            </span>
+                            <span style={{ fontFamily: sansFont, fontSize: 17, fontWeight: 700, color: "#101A30" }}>{item}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                }
+
+                if (kind === "stacked_pages") {
+                  return (
+                    <div style={{ position: "relative", width: 410, height: 146, transform: `rotate(${rot})` }}>
+                      {/* Back page 2 */}
+                      <div
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          backgroundColor: "#F5DC5A",
+                          borderRadius: 16,
+                          border: "2.5px solid #101A30",
+                          transform: "translate(12px, -10px) rotate(3.5deg)",
+                        }}
+                      />
+                      {/* Back page 1 */}
+                      <div
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          backgroundColor: "#E2E8F0",
+                          borderRadius: 16,
+                          border: "2.5px solid #101A30",
+                          transform: "translate(6px, -5px) rotate(1.8deg)",
+                        }}
+                      />
+                      {/* Front page */}
+                      <div
+                        style={{
+                          position: "relative",
+                          width: "100%",
+                          height: "100%",
+                          backgroundColor: "#FFFFFF",
+                          borderRadius: 16,
+                          border: "2.5px solid #101A30",
+                          boxShadow: "0px 10px 24px rgba(16,26,48,0.12)",
+                          padding: "14px 18px",
+                          textAlign: "left",
+                          display: "flex",
+                          flexDirection: "column",
+                          justifyContent: "space-between",
+                        }}
+                      >
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                          <span
+                            style={{
+                              fontFamily: monoFont,
+                              fontSize: 13,
+                              fontWeight: 700,
+                              color: "#FFFFFF",
+                              backgroundColor: accentColor,
+                              padding: "3px 10px",
+                              borderRadius: 999,
+                            }}
+                          >
+                            {subText.replace(/^[+▶]\s*/, "")}
+                          </span>
+                          <span style={{ fontFamily: monoFont, fontSize: 13, color: "#64748B", fontWeight: 700 }}>3 HAL</span>
+                        </div>
+                        <div style={{ fontFamily: sansFont, fontSize: 20, fontWeight: 800, color: "#101A30", lineHeight: 1.25 }}>
+                          {mainText}
+                        </div>
+                        <div style={{ display: "flex", gap: 6 }}>
+                          {items.slice(0, 3).map((tag, i) => (
+                            <span
+                              key={`sp-${i}`}
+                              style={{
+                                fontFamily: monoFont,
+                                fontSize: 12,
+                                fontWeight: 700,
+                                color: "#334155",
+                                backgroundColor: "#F1F5F9",
+                                padding: "3px 8px",
+                                borderRadius: 6,
+                              }}
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                }
+
+                if (kind === "rank_bars") {
+                  const widths = ["94%", "68%", "34%"];
+                  const colors = [accentColor, "#101A30", "#94A3B8"];
+                  return (
+                    <div
+                      style={{
+                        width: 420,
+                        backgroundColor: "#FFFFFF",
+                        borderRadius: 20,
+                        padding: "15px 18px",
+                        border: "2.5px solid #101A30",
+                        boxShadow: "5px 6px 0px #101A30",
+                        transform: `rotate(${rot})`,
+                        textAlign: "left",
+                      }}
+                    >
+                      <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10 }}>
+                        <span style={{ fontFamily: monoFont, fontSize: 14, fontWeight: 700, color: "#101A30" }}>
+                          {mainText}
+                        </span>
+                        <span style={{ fontFamily: monoFont, fontSize: 13, fontWeight: 700, color: accentColor }}>TOP 3</span>
+                      </div>
+                      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                        {items.slice(0, 3).map((label, idx) => (
+                          <div key={`rb-${idx}`} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                            <span style={{ fontFamily: monoFont, fontSize: 13, fontWeight: 800, color: "#101A30", width: 24 }}>
+                              #{idx + 1}
+                            </span>
+                            <div style={{ flex: 1, height: 22, backgroundColor: "#F1F5F9", borderRadius: 7, overflow: "hidden", position: "relative" }}>
+                              <div
+                                style={{
+                                  width: widths[idx],
+                                  height: "100%",
+                                  backgroundColor: colors[idx],
+                                  borderRadius: 7,
+                                  display: "flex",
+                                  alignItems: "center",
+                                  paddingLeft: 8,
+                                }}
+                              >
+                                <span style={{ fontFamily: monoFont, fontSize: 12, fontWeight: 700, color: "#FFFFFF", whiteSpace: "nowrap" }}>
+                                  {label}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                }
+
+                if (kind === "tile_row") {
+                  return (
+                    <div
+                      style={{
+                        width: 440,
+                        display: "flex",
+                        gap: 10,
+                        transform: `rotate(${rot})`,
+                      }}
+                    >
+                      {items.slice(0, 3).map((tileText, idx) => {
+                        const parts = tileText.split(" ");
+                        const topTok = parts[0] || tileText;
+                        const botTok = parts.slice(1).join(" ") || "ERA";
+                        const isHighlight = idx === 2;
+                        return (
+                          <div
+                            key={`tr-${idx}`}
+                            style={{
+                              flex: 1,
+                              backgroundColor: isHighlight ? accentColor : "#FFFFFF",
+                              color: isHighlight ? "#FFFFFF" : "#101A30",
+                              borderRadius: 16,
+                              padding: "14px 10px",
+                              border: "2.5px solid #101A30",
+                              boxShadow: "4px 5px 0px #101A30",
+                              textAlign: "center",
+                              display: "flex",
+                              flexDirection: "column",
+                              justifyContent: "center",
+                              gap: 4,
+                            }}
+                          >
+                            <div style={{ fontFamily: sansFont, fontSize: 22, fontWeight: 900, lineHeight: 1.1 }}>{topTok}</div>
+                            <div
+                              style={{
+                                fontFamily: monoFont,
+                                fontSize: 13,
+                                fontWeight: 700,
+                                opacity: isHighlight ? 0.95 : 0.72,
+                              }}
+                            >
+                              {botTok}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                }
+
+                if (kind === "media_player") {
+                  return (
+                    <div
+                      style={{
+                        width: 390,
+                        backgroundColor: "#FFFFFF",
+                        borderRadius: 18,
+                        overflow: "hidden",
+                        boxShadow: "0px 16px 36px rgba(16, 26, 48, 0.12)",
+                        border: "2px solid #101A30",
+                        transform: `rotate(${rot})`,
+                        textAlign: "left",
+                      }}
+                    >
+                      <div
+                        style={{
+                          backgroundColor: "#1D4ED8",
+                          color: "#FFFFFF",
+                          padding: "7px 14px",
+                          fontFamily: monoFont,
+                          fontSize: 16,
+                          fontWeight: 700,
+                          display: "flex",
+                          justifyContent: "space-between",
+                        }}
+                      >
+                        <span>{subText}</span>
+                        <span>◫ ×</span>
+                      </div>
+                      <div style={{ padding: "14px 16px", backgroundColor: "#F8FAFC" }}>
+                        <div style={{ fontFamily: monoFont, fontSize: 16, fontWeight: 700, color: "#334155", marginBottom: 10 }}>
+                          {mainText}
+                        </div>
+                        <div style={{ position: "relative", height: 8, backgroundColor: "#E2E8F0", borderRadius: 999 }}>
+                          <div style={{ width: "78%", height: "100%", backgroundColor: accentColor, borderRadius: 999 }} />
+                          <div
+                            style={{
+                              position: "absolute",
+                              left: "76%",
+                              top: -6,
+                              width: 20,
+                              height: 20,
+                              borderRadius: "50%",
+                              backgroundColor: "#FFFFFF",
+                              border: `3.5px solid ${accentColor}`,
+                            }}
+                          />
+                        </div>
+                        <div style={{ marginTop: 8, display: "flex", justifyContent: "space-between", fontFamily: monoFont, fontSize: 14, color: "#64748B" }}>
+                          <span>{items[0]}</span>
+                          <span>{items[1]}</span>
+                          <span style={{ color: accentColor, fontWeight: 700 }}>{items[2]}</span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                }
+
+                // Default: prompt_box
+                return (
                   <div
                     style={{
-                      position: "absolute",
-                      left: "76%",
-                      top: -6,
-                      width: 20,
-                      height: 20,
-                      borderRadius: "50%",
+                      width: 460,
                       backgroundColor: "#FFFFFF",
-                      border: `3.5px solid ${accentColor}`,
+                      borderRadius: 22,
+                      padding: "18px 22px",
+                      boxShadow: "0px 16px 36px rgba(16, 26, 48, 0.11)",
+                      border: "1.5px solid rgba(16, 26, 48, 0.08)",
+                      transform: `rotate(${rot})`,
+                      textAlign: "left",
                     }}
-                  />
-                </div>
-                <div style={{ marginTop: 8, display: "flex", justifyContent: "space-between", fontFamily: monoFont, fontSize: 14, color: "#64748B" }}>
-                  <span>{tick1}</span>
-                  <span>{tick2}</span>
-                  <span style={{ color: accentColor, fontWeight: 700 }}>{tick3}</span>
-                </div>
-              </div>
-            </div>
+                  >
+                    <div style={{ fontFamily: sansFont, fontSize: 22, fontWeight: 700, color: "#1E293B", lineHeight: 1.3 }}>
+                      {mainText} <span style={{ color: accentColor }}>✦</span>
+                    </div>
+                    <div style={{ marginTop: 14, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                      <span style={{ fontFamily: monoFont, fontSize: 17, color: "#64748B" }}>{subText}</span>
+                      <span
+                        style={{
+                          width: 34,
+                          height: 34,
+                          borderRadius: "50%",
+                          backgroundColor: accentColor,
+                          color: "#FFFFFF",
+                          display: "inline-flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          fontSize: 18,
+                          fontWeight: 800,
+                        }}
+                      >
+                        ↑
+                      </span>
+                    </div>
+                  </div>
+                );
+              };
+
+              return (
+                <>
+                  {renderWidget(leftKind, true)}
+                  {renderWidget(rightKind, false)}
+                </>
+              );
+            })()}
           </div>
+          )}
         </div>
       );
     }
@@ -469,18 +1410,29 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
             </div>
             <div
               style={{
-                fontFamily: sansFont,
-                fontSize: 44,
+                fontFamily: serifFont,
+                fontSize: 48,
                 fontWeight: 800,
-                color: "#0F172A",
+                color: "#101A30",
                 lineHeight: 1.12,
+                letterSpacing: "-0.02em",
                 marginBottom: 12,
               }}
             >
-              {title}
+              {accentWord && title.includes(accentWord) ? (
+                <>
+                  {title.split(accentWord)[0]}
+                  <span style={{ fontFamily: serifItalicFont, fontStyle: "italic", color: accentColor }}>
+                    {accentWord}
+                  </span>
+                  {title.split(accentWord).slice(1).join(accentWord)}
+                </>
+              ) : (
+                title
+              )}
             </div>
             {subtitle && (
-              <div style={{ fontFamily: monoFont, fontSize: 23, color: "#475569", lineHeight: 1.4 }}>
+              <div style={{ fontFamily: serifItalicFont, fontStyle: "italic", fontSize: 25, color: "#334155", lineHeight: 1.4 }}>
                 {subtitle}
               </div>
             )}
@@ -2765,11 +3717,31 @@ export const ShowcaseCard: React.FC<ShowcaseCardProps> = ({
             <span>{headerText}</span>
             <span>● ● ●</span>
           </div>
-          <div style={{ fontSize: 40, fontWeight: 800, lineHeight: 1.2, marginBottom: 10 }}>
-            {title}
+          <div
+            style={{
+              fontFamily: serifFont,
+              fontSize: 46,
+              fontWeight: 800,
+              color: "#101A30",
+              lineHeight: 1.14,
+              letterSpacing: "-0.02em",
+              marginBottom: 10,
+            }}
+          >
+            {accentWord && title.includes(accentWord) ? (
+              <>
+                {title.split(accentWord)[0]}
+                <span style={{ fontFamily: serifItalicFont, fontStyle: "italic", color: accentColor }}>
+                  {accentWord}
+                </span>
+                {title.split(accentWord).slice(1).join(accentWord)}
+              </>
+            ) : (
+              title
+            )}
           </div>
           {subtitle && (
-            <div style={{ fontFamily: monoFont, fontSize: 24, color: "#374151", lineHeight: 1.45 }}>
+            <div style={{ fontFamily: serifItalicFont, fontStyle: "italic", fontSize: 25, color: "#334155", lineHeight: 1.42 }}>
               {subtitle}
             </div>
           )}
